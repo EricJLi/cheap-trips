@@ -7,7 +7,7 @@ import {
 } from "../travel-data";
 import { inRange } from "../weather";
 import { Sandbox } from "../sandbox";
-import { Guide } from "../guide";
+import { Guide, cover } from "../guide";
 import { useEffect, useState, useRef } from "react";
 import { ArrowLeft, Heart, PlaneTakeoff, X, Search } from "lucide-react";
 import {
@@ -252,7 +252,8 @@ export default function Saved() {
                   <button className="card" onClick={() => view(entry)}>
                     <div
                       className="photo"
-                      style={{ backgroundImage: "url(/" + trip.id + ".jpg)" }}
+                      style={cover(trip)}
+                      data-airport={trip.guided ? undefined : trip.code}
                     ></div>
                     <div className="inset">
                       <div className="line">

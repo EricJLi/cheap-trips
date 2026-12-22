@@ -1,6 +1,7 @@
 import { experiences, type Visit } from "./seasons";
 export function Guide({ trip }: { trip: Visit }) {
   const entries = experiences(trip);
+  if (!entries.length) return null;
   function render(e: (typeof entries)[number]) {
     return (
       <div className="season" key={e.period}>
@@ -24,4 +25,12 @@ export function Guide({ trip }: { trip: Visit }) {
       </p>
     </div>
   );
+}
+
+export function cover(trip: { guided: boolean; id: number; code: string }) {
+  return trip.guided
+    ? { backgroundImage: "url(/" + trip.id + ".jpg)" }
+    : {
+        backgroundImage: "url(/atlas.svg)",
+      };
 }

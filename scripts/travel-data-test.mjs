@@ -5,7 +5,9 @@ import { places } from "../app/data.ts";
 const url = process.env.URL || "http://localhost:3000";
 const day = 86400000;
 const iso = (n) => new Date(Date.now() + n * day).toISOString().slice(0, 10);
-const all = places.map((p) => p.code);
+assert.equal(new Set(places.map((p) => p.code)).size, places.length);
+assert.equal(new Set(places.map((p) => p.id)).size, places.length);
+const all = places.filter((p) => p.guided).map((p) => p.code);
 assert.equal(Object.keys(climate.cities).length, all.length);
 for (const code of all) {
   const entries = climate.cities[code];

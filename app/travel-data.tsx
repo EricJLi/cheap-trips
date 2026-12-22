@@ -88,6 +88,7 @@ type WeatherProps = {
 };
 export function WeatherBadge({ trip, feed, currency }: WeatherProps) {
   const w = outlook(trip, feed.data ?? {});
+  if (!w) return null;
   return (
     <span
       title={w.covered ? "Forecast average high" : "Historical average high"}
@@ -144,6 +145,7 @@ function DailyForecast({ trip, feed, currency }: WeatherProps) {
 }
 export function WeatherPanel({ trip, feed, currency }: WeatherProps) {
   const w = outlook(trip, feed.data ?? {});
+  if (!w) return null;
   const pending = inRange(trip) && !feed.failed && !feed.data;
   return (
     <div className="weatherPanel">

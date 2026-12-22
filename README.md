@@ -1,6 +1,6 @@
 # Cheap Trips
 
-Explore 30 destinations by total trip cost, available dates, and interests. The prototype runs without API keys. Saved trips stay in the current browser. The saved page records each distinct per-person estimate when visited, keeping timestamps and amounts in CAD per itinerary. Cards show the last change. Opening details does not clear history. Older destination-only bookmarks use a labelled default itinerary. Estimates are deterministic until the underlying data or model changes.
+Explore 30 seasonal picks or browse 1,147 airports worldwide by total trip cost, available dates, and interests. The prototype runs without API keys. Saved trips stay in the current browser. The saved page records each distinct per-person estimate when visited, keeping timestamps and amounts in CAD per itinerary. Cards show the last change. Opening details does not clear history. Older destination-only bookmarks use a labelled default itinerary. Estimates are deterministic until the underlying data or model changes.
 
 ## Development
 
@@ -36,3 +36,9 @@ Validate ranking with travellers. Add verified seasonal windows, accommodation p
 Set ROUTESTACK_API_KEY and ROUTESTACK_API_SECRET in .env.local using the sandbox pair. Restart the server. Node 24.5+ supports the start command's environment proxy flag. The server route only calls the RouteStack sandbox and rejects production credentials.
 
 In Explore or Saved Trips, open a trip and select a flight or hotel check. These use the selected dates and adult count. Each click authenticates and searches one category. The first results are illustrative, with no guarantee of coverage. No booking or production calls are implemented. Provider rates remain separate from per-person estimates and history until fare and occupancy units are confirmed. The request limit is per server process. Add access controls and shared quota enforcement before public deployment.
+
+## Worldwide discovery
+
+The Worldwide view includes the 30 guided destinations and 1,117 additional airports from [OurAirports](https://ourairports.com/data/) (public domain). Regenerate the snapshot with `python3 scripts/catalog.py /path/to/airports.csv`. Only large airports with scheduled service, a municipality and an IATA code are added. Counts represent airports, so a metro area may appear several times. New entries use airport coordinates and coarse country-based budget assumptions in CAD. Weather and seasonal guides cover the original destinations only.
+
+The [RouteStack API specification](https://mcp.routestack.ai/openapi.yaml) gives a single destination in the flight search example and does not document an anywhere search. Discovery runs locally without provider calls for fares. Sandbox checks in details are optional and cannot establish live availability. Run `node scripts/worldwide-test.mjs` against a running build.

@@ -190,7 +190,7 @@ function season(time: number) {
 export function experiences(trip: Visit) {
   const first = season(trip.start),
     last = season(trip.end);
-  return guides[trip.code]
+  return (guides[trip.code] ?? [])
     .map((text, index) => {
       const split = text.indexOf(". ");
       return {

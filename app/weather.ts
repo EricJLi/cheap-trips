@@ -21,6 +21,7 @@ export function inRange({ start, end }: Stay, now = Date.now()) {
 }
 export function outlook({ code, start, end }: Stay, forecast: Forecast) {
   const months: Conditions[] = climate.cities[code];
+  if (!months) return null;
   const predictions: Conditions[] = [],
     seasonal: Conditions[] = [];
   for (let t = start; t <= end; t += day) {
