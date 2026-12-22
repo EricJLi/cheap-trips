@@ -39,14 +39,15 @@ try {
     assert((await cards.count()) < count);
     await page.locator(".heart").first().click();
     await page.locator(".heart").nth(1).click();
-    await page.getByText(/Saved 2/).waitFor();
+    const savedLink = page.getByRole("link", { name: "Saved Trips", exact: true });
+    await savedLink.waitFor();
     await page.evaluate(() => {
       const items = JSON.parse(localStorage.trips);
       items[0].history[0].amount += 75;
       items[1].history[0].amount -= 35;
       localStorage.trips = JSON.stringify(items);
     });
-    await page.getByText(/Saved 2/).click();
+    await savedLink.click();
     await page.waitForURL("**/saved");
     await page.locator(".down").waitFor();
     assert.equal(await cards.count(), 2);

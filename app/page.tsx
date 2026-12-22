@@ -188,7 +188,7 @@ export default function Home() {
           <div className="actions">
             <a className="navLink" href="/saved">
               <Heart size={18} />
-              Saved {saved.length || ""}
+              Saved Trips
             </a>
             <label className="currency">
               <Globe2 size={17} />
