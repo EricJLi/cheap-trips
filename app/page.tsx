@@ -39,7 +39,6 @@ const initial = {
   nights: 6,
   people: 2,
   budget: 1500,
-  group: false,
   extras: true,
 };
 type Trip = ReturnType<typeof quote>;
@@ -71,8 +70,6 @@ export default function Home() {
       currencyDisplay: "narrowSymbol",
       maximumFractionDigits: 0,
     }).format(n * rate);
-  const divisor = q.group ? 1 : q.people;
-  const unit = q.group ? "group" : "person";
   const airport = airports.find((a) => a.code === q.code)!;
   function launch(name: string) {
     edit({ ...q, budget: Math.round(q.budget * rate) });
@@ -100,7 +97,7 @@ export default function Home() {
       let best: Trip | undefined;
       for (let t = start; t <= last; t += day) {
         const a = quote(p, airport, t, q.nights, q.people, q.extras, tags);
-        if (!only && a.total / divisor > q.budget) continue;
+        if (!only && a.total / q.people > q.budget) continue;
         if (
           !best ||
           (sort === "Lowest price"
@@ -140,7 +137,7 @@ export default function Home() {
         q.nights +
         " nights",
     ],
-    [Wallet, "Budget", price(q.budget) + " / " + unit],
+    [Wallet, "Budget", price(q.budget) + " / person"],
   ] as const;
   return (
     <>
@@ -238,7 +235,7 @@ export default function Home() {
             <h2>{only ? "Saved destinations" : "Trips within budget"}</h2>
             <p aria-live="polite">
               {trips.length} destinations · Sample prices in {currency} per{" "}
-              {unit}
+              person
             </p>
           </div>
           <div className="actions">
@@ -288,7 +285,7 @@ export default function Home() {
           <World
             points={trips.map((t) => ({
               ...t,
-              label: price(t.total / divisor),
+              label: price(t.total / q.people),
               open: () => view(t),
             }))}
           />
@@ -308,11 +305,11 @@ export default function Home() {
                   </div>
                   <div className="line">
                     <h3>{t.city}</h3>
-                    <b>{price(t.total / divisor)}</b>
+                    <b>{price(t.total / q.people)}</b>
                   </div>
                   <div className="line muted">
                     {t.country} · {short(t.start)} – {short(t.end)}
-                    <span>per {unit}</span>
+                    <span>per person</span>
                   </div>
                   <div className="tip">
                     {t.seasonal ? t.event : t.tip}
@@ -387,9 +384,7 @@ export default function Home() {
                 </b>{" "}
                 · {trip.event}. Timing can vary.
               </p>
-              <h3>
-                Sample costs per {unit} · {currency}
-              </h3>
+              <h3>Sample costs per person · {currency}</h3>
               {Object.entries({
                 ["Return flights · " + q.code + " – " + trip.code]: trip.flight,
                 [Math.ceil(q.people / 2) + " room(s)"]: trip.stay,
@@ -400,7 +395,7 @@ export default function Home() {
               }).map(([k, v]) => (
                 <div key={k} className="cost">
                   {k}
-                  <b>{price(v / divisor)}</b>
+                  <b>{price(v / q.people)}</b>
                 </div>
               ))}
               <p>
@@ -473,28 +468,16 @@ export default function Home() {
             {invalid && (
               <p>Allow enough days for your stay within a 90-day window.</p>
             )}
-            <div className="pair">
-              <label>
-                Budget ({currency})
-                <input
-                  required
-                  type="number"
-                  min={1}
-                  value={draft.budget || ""}
-                  onChange={(e) => edit({ ...draft, budget: +e.target.value })}
-                />
-              </label>
-              <label>
-                Applies to
-                <select
-                  value={+draft.group}
-                  onChange={(e) => edit({ ...draft, group: !!+e.target.value })}
-                >
-                  <option value="0">Per person</option>
-                  <option value="1">Whole group</option>
-                </select>
-              </label>
-            </div>
+            <label>
+              Budget per person ({currency})
+              <input
+                required
+                type="number"
+                min={1}
+                value={draft.budget || ""}
+                onChange={(e) => edit({ ...draft, budget: +e.target.value })}
+              />
+            </label>
             <label>
               <input
                 type="checkbox"
