@@ -11,6 +11,7 @@ import {
   storeTrips,
   rates,
   currencyPreference,
+  formatTemperature,
 } from "../bookmarks";
 
 const date = (d: number) =>
@@ -365,7 +366,7 @@ export default function Saved() {
                 <b>{price(n / detail.item.people)}</b>
               </div>
             ))}
-            <p>{detail.trip.temp}°C typical high</p>
+            <p>{formatTemperature(detail.trip.temp, currency)} typical high</p>
             <Guide key={detail.trip.code} trip={detail.trip} />
 
             <button className="primary" onClick={() => dialog.current?.close()}>

@@ -21,11 +21,20 @@ try {
         () => document.documentElement.scrollWidth <= innerWidth,
       ),
     );
+    const currency = page.getByLabel("Currency");
+    const high = cards.first().locator(".photo span");
+    const original = await high.innerText();
+    const converted = Math.round(parseInt(original, 10) * 1.8 + 32) + "°F";
+    await currency.selectOption("USD");
+    assert.equal(await high.innerText(), converted);
     const count = await cards.count();
     await cards.first().click();
+    await page.getByText(/°F typical high/).waitFor();
     await page.getByText("Explore other seasons").click();
     assert.equal(await page.locator(".season:visible").count(), 4);
     await page.keyboard.press("Escape");
+    await currency.selectOption("CAD");
+    assert.equal(await high.innerText(), original);
     await page.getByText("Beach", { exact: true }).click();
     assert((await cards.count()) < count);
     await page.locator(".heart").first().click();
@@ -55,13 +64,16 @@ try {
     await page.getByText("Clear filters").click();
     await page.getByLabel("Price change").selectOption("Price drops");
     assert.equal(await cards.count(), 1);
+    await currency.selectOption("USD");
     await cards.first().click();
+    await page.getByText(/°F typical high/).waitFor();
     await page.getByText("Estimated total").waitFor();
     await page.getByText("Explore other seasons").click();
     assert.equal(await page.locator(".season:visible").count(), 4);
     assert.equal(await page.locator(".observations .line").count(), 2);
     await page.keyboard.press("Escape");
     assert.equal(await cards.count(), 1);
+    await currency.selectOption("CAD");
     await page.reload();
     await page.locator(".card .down").waitFor();
     assert.deepEqual(

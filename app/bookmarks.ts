@@ -77,3 +77,9 @@ export function recordPrices() {
   });
   return changed ? storeTrips(next) : items;
 }
+
+export function formatTemperature(celsius: number, currency: keyof typeof rates) {
+  return currency === "USD"
+    ? Math.round((celsius * 9) / 5 + 32) + "°F"
+    : celsius + "°C";
+}

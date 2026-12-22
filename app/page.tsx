@@ -29,6 +29,7 @@ const World = dynamic(() => import("./map"), { ssr: false });
 import {
   rates,
   currencyPreference,
+  formatTemperature,
   type Bookmark,
   key,
   readTrips,
@@ -328,7 +329,7 @@ export default function Home() {
                   >
                     <span>
                       <Sun size={16} />
-                      {t.temp}°C
+                      {formatTemperature(t.temp, currency)}
                     </span>
                   </div>
                   <div className="line">
@@ -391,7 +392,7 @@ export default function Home() {
                 {short(trip.start)} – {short(trip.end)} · {q.nights} nights ·{" "}
                 {q.people} travelling
               </p>
-              <h3>{trip.temp}°C typical high</h3>
+              <h3>{formatTemperature(trip.temp, currency)} typical high</h3>
               <p>
                 {trip.tip}.{" "}
                 {trip.temp >= 32
