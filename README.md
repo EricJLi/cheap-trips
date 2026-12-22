@@ -1,1 +1,21 @@
-# cheap-trips
+# Cheap Trips
+
+Explore 30 destinations by total trip cost, available dates, interests and preferred temperature. The prototype runs without API keys. Saved destinations stay in the current browser and are repriced for the current search.
+
+## Development
+
+Use Node 24 and run `npm ci` followed by `npm run dev`. Open http://localhost:3000.
+
+For production checks run `npm run build` and `npm start`. In another terminal run `node smoke.mjs`. Set CHROME to a Chromium executable and URL to a different server if necessary.
+
+## How estimates work
+
+For each eligible destination the app checks all departure dates in a window of up to 90 days. It selects one itinerary using the current sort. Best match rewards affordability, proximity to the preferred temperature, selected interests, seasonal highlights and shorter distances. Interest chips include trips matching any selected interest.
+
+All data is illustrative. Round-trip fares use distance between approximate city coordinates with a simulated Tuesday discount and seasonal premium. Rooms sleep two. Daily expenses cover both travel days. Currency conversions are fixed. Monthly highs interpolate January and July values. Do not use these estimates to book travel.
+
+The map uses [Natural Earth](https://www.naturalearthdata.com/) public-domain land polygons at 1:110m. Small islands may be omitted. See [photo sources](PHOTOS.md).
+
+## Next steps
+
+Validate ranking with travellers. Add historical weather and precipitation, verified seasonal windows, accommodation preferences and crowd data. Evaluate fare and hotel provider coverage, caching terms and costs before integrating live quotes.
