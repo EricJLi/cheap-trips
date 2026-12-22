@@ -1,6 +1,6 @@
 # Cheap Trips
 
-Explore 30 destinations by total trip cost, available dates, interests and preferred temperature. The prototype runs without API keys. Saved destinations stay in the current browser and are repriced for the current search.
+Explore 30 destinations by total trip cost, available dates, and interests. The prototype runs without API keys. Saved trips stay in the current browser. The saved page records each distinct per-person estimate when visited, keeping timestamps and amounts in CAD per itinerary. Cards show the last change. Opening details does not clear history. Older destination-only bookmarks use a labelled default itinerary. Estimates are deterministic until the underlying data or model changes.
 
 ## Development
 
@@ -10,12 +10,29 @@ For production checks run `npm run build` and `npm start`. In another terminal r
 
 ## How estimates work
 
-For each eligible destination the app checks all departure dates in a window of up to 90 days. It selects one itinerary using the current sort. Best match rewards affordability, proximity to the preferred temperature, selected interests, seasonal highlights and shorter distances. Interest chips include trips matching any selected interest.
+For each eligible destination the app checks all departure dates in a window of up to 90 days. It selects one itinerary using the current sort. Best match rewards affordability, selected interests, seasonal highlights and shorter distances. Interest chips include trips matching any selected interest.
 
-All data is illustrative. Round-trip fares use distance between approximate city coordinates with a simulated Tuesday discount and seasonal premium. Rooms sleep two. Daily expenses cover both travel days. Currency conversions are fixed. Monthly highs interpolate January and July values. Do not use these estimates to book travel.
+Travel costs on the cards are illustrative. Round-trip fares use distance between approximate city coordinates with a simulated Tuesday discount and seasonal premium. Rooms sleep two. Daily expenses cover both travel days. Do not use these estimates to book travel.
 
 The map uses [Natural Earth](https://www.naturalearthdata.com/) public-domain land polygons at 1:110m. Small islands may be omitted. See [photo sources](PHOTOS.md).
 
+## Weather and exchange rates
+
+These integrations work without RouteStack credentials. For Node 24.5+ on networks requiring an HTTP proxy, use `NODE_USE_ENV_PROXY=1` during development. The production start script already enables the environment proxy.
+
+- `/api/rates` requests daily CAD reference rates for USD, GBP and EUR from [Frankfurter](https://frankfurter.dev/). Budgets retain their entered currency. Saved prices remain in CAD and both sides of a comparison use the same rate. During an outage, a dated Frankfurter reference snapshot supports approximate conversions.
+- `/api/weather` requests 16 days for the entire destination list from [Open-Meteo](https://open-meteo.com/en/docs) in destination-local time. It uses city locations in `app/locations.json` and never sends user search details. The UI only fetches forecasts for potentially eligible itineraries. A full set of local days from departure through return is required. The two server feeds use hourly revalidation.
+- For later dates and incomplete forecasts, the app uses three complete calendar years from the [Open-Meteo historical weather API](https://open-meteo.com/en/docs/historical-weather-api). The derived monthly means in `app/climate.json` weight each month by trip days. Wet days use the fraction of days with at least 1 mm of precipitation. The short historical sample illustrates recent patterns and is not a long-term climate normal.
+- Weather data © [Open-Meteo](https://open-meteo.com/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), aggregated and converted for display. Check [commercial licensing and usage limits](https://open-meteo.com/en/pricing) before monetizing. The free API is for non-commercial use.
+- Refresh the historical file annually with `node --use-env-proxy scripts/climate.mjs`. The script spaces batches to respect usage limits and can resume interrupted runs using a local progress file. Do not run this at build time or on user searches.
+- With the app running, run `node scripts/travel-data-test.mjs` to validate all 30 historical series and test complete, incomplete and unavailable API responses in Chromium.
+
 ## Next steps
 
-Validate ranking with travellers. Add historical weather and precipitation, verified seasonal windows, accommodation preferences and crowd data. Evaluate fare and hotel provider coverage, caching terms and costs before integrating live quotes.
+Validate ranking with travellers. Add verified seasonal windows, accommodation preferences and crowd data. Evaluate fare and hotel provider coverage, caching terms and costs before integrating live quotes.
+
+## RouteStack sandbox
+
+Set ROUTESTACK_API_KEY and ROUTESTACK_API_SECRET in .env.local using the sandbox pair. Restart the server. Node 24.5+ supports the start command's environment proxy flag. The server route only calls the RouteStack sandbox and rejects production credentials.
+
+In Explore or Saved Trips, open a trip and select a flight or hotel check. These use the selected dates and adult count. Each click authenticates and searches one category. The first results are illustrative, with no guarantee of coverage. No booking or production calls are implemented. Provider rates remain separate from per-person estimates and history until fare and occupancy units are confirmed. The request limit is per server process. Add access controls and shared quota enforcement before public deployment.

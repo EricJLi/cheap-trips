@@ -1,4 +1,15 @@
 "use client";
+import {
+  WeatherBadge,
+  WeatherPanel,
+  RateInfo,
+  useForecast,
+  useExchange,
+} from "./travel-data";
+import { inRange } from "./weather";
+import { Sandbox } from "./sandbox";
+import { Guide } from "./guide";
+import { experiences } from "./seasons";
 import { useState, useEffect, useRef } from "react";
 import dynamic from "next/dynamic";
 import {
@@ -12,7 +23,6 @@ import {
   LayoutGrid,
   Globe2,
   X,
-  Sun,
   Compass,
   SlidersHorizontal,
   ArrowUpRight,
@@ -24,7 +34,14 @@ import {
 } from "lucide-react";
 import { airports, places, quote, day } from "./data";
 const World = dynamic(() => import("./map"), { ssr: false });
-const rates = { CAD: 1, USD: 0.73, EUR: 0.67, GBP: 0.57 };
+import {
+  type Currency,
+  currencyPreference,
+  type Bookmark,
+  key,
+  readTrips,
+  storeTrips,
+} from "./bookmarks";
 const iso = (t: number) => new Date(t).toISOString().slice(0, 10);
 const short = (t: number) =>
   new Date(t).toLocaleDateString("en-US", {
@@ -39,19 +56,17 @@ const initial = {
   nights: 6,
   people: 2,
   budget: 1500,
-  group: false,
+  budgetCurrency: "CAD" as Currency,
   extras: true,
-  ideal: 25,
 };
 type Trip = ReturnType<typeof quote>;
 export default function Home() {
   const [q, set] = useState(initial),
     [draft, edit] = useState(initial),
     [today, date] = useState(""),
-    [currency, money] = useState<keyof typeof rates>("CAD");
+    [currency, money] = useState<Currency>("CAD");
   const [tags, tag] = useState<string[]>([]),
-    [saved, save] = useState<number[]>([]),
-    [only, showSaved] = useState(false),
+    [saved, save] = useState<Bookmark[]>([]),
     [map, toggle] = useState(false),
     [sort, order] = useState("Best match");
   const [panel, open] = useState(""),
@@ -62,9 +77,23 @@ export default function Home() {
     const now = Date.now();
     date(iso(now));
     set({ ...initial, from: iso(now + 30 * day), to: iso(now + 43 * day) });
-    save(JSON.parse(localStorage.trips || "[]"));
+    function sync() {
+      save(readTrips());
+      money(currencyPreference());
+    }
+    sync();
+    window.addEventListener("pageshow", sync);
+    window.addEventListener("storage", sync);
+    return () => {
+      window.removeEventListener("pageshow", sync);
+      window.removeEventListener("storage", sync);
+    };
   }, []);
+  const fx = useExchange();
+  const { rates } = fx;
   const rate = rates[currency];
+  const budgetCAD = q.budget / rates[q.budgetCurrency];
+
   const price = (n: number) =>
     new Intl.NumberFormat("en-US", {
       style: "currency",
@@ -72,64 +101,65 @@ export default function Home() {
       currencyDisplay: "narrowSymbol",
       maximumFractionDigits: 0,
     }).format(n * rate);
-  const divisor = q.group ? 1 : q.people;
-  const unit = q.group ? "group" : "person";
   const airport = airports.find((a) => a.code === q.code)!;
   function launch(name: string) {
-    edit({ ...q, budget: Math.round(q.budget * rate) });
+    edit({ ...q, budget: Math.round(budgetCAD * rate) });
     open(name);
     dialog.current?.showModal();
   }
   function scroll() {
     results.current?.scrollIntoView({ behavior: "smooth" });
   }
-  function heart(id: number) {
-    const next = saved.includes(id)
-      ? saved.filter((x) => x !== id)
-      : [...saved, id];
-    save(next);
-    localStorage.trips = JSON.stringify(next);
+  function bookmark(t: Trip): Bookmark {
+    return {
+      id: t.id,
+      start: t.start,
+      code: q.code,
+      people: q.people,
+      nights: q.nights,
+      extras: q.extras,
+      history: [{ at: Date.now(), amount: t.total / q.people }],
+    };
+  }
+  function isSaved(t: Trip) {
+    return saved.some((x) => key(x) === key(bookmark(t)));
+  }
+  function heart(t: Trip) {
+    const item = bookmark(t);
+    const items = readTrips();
+    save(
+      storeTrips(
+        items.some((x) => key(x) === key(item))
+          ? items.filter((x) => key(x) !== key(item))
+          : [item, ...items],
+      ),
+    );
   }
   const start = Date.parse(q.from),
     last = Date.parse(q.to) - day * q.nights;
   const trips: Trip[] = [];
   if (q.from)
     for (const p of places) {
-      if (!only && tags.length && !tags.some((x) => p.tags.includes(x)))
-        continue;
-      if (p.code === q.code || (only && !saved.includes(p.id))) continue;
+      if (tags.length && !tags.some((x) => p.tags.includes(x))) continue;
+      if (p.code === q.code) continue;
       let best: Trip | undefined;
       for (let t = start; t <= last; t += day) {
-        const a = quote(
-          p,
-          airport,
-          t,
-          q.nights,
-          q.people,
-          q.extras,
-          tags,
-          q.ideal,
-        );
-        if (!only && a.total / divisor > q.budget) continue;
+        const a = quote(p, airport, t, q.nights, q.people, q.extras, tags);
+        if (a.total / q.people > budgetCAD) continue;
         if (
           !best ||
           (sort === "Lowest price"
             ? a.total < best.total
-            : sort === "Best weather"
-              ? Math.abs(a.temp - q.ideal) < Math.abs(best.temp - q.ideal)
-              : a.score > best.score)
+            : a.score > best.score)
         )
           best = a;
       }
       if (best) trips.push(best);
     }
   trips.sort((a, b) =>
-    sort === "Lowest price"
-      ? a.total - b.total
-      : sort === "Best weather"
-        ? Math.abs(a.temp - q.ideal) - Math.abs(b.temp - q.ideal)
-        : b.score - a.score,
+    sort === "Lowest price" ? a.total - b.total : b.score - a.score,
   );
+  const feed = useForecast(trips.some((t) => inRange(t)));
   const view = (t: Trip) => {
     select(t);
     launch("Trip");
@@ -156,7 +186,7 @@ export default function Home() {
         q.nights +
         " nights",
     ],
-    [Wallet, "Budget", price(q.budget) + " / " + unit],
+    [Wallet, "Budget", price(budgetCAD) + " / person"],
   ] as const;
   return (
     <>
@@ -169,21 +199,19 @@ export default function Home() {
             Cheap Trips
           </strong>
           <div className="actions">
-            <button
-              onClick={() => {
-                showSaved(!only);
-                scroll();
-              }}
-            >
-              <Heart size={18} fill={only ? "currentColor" : "none"} />
-              {only ? "Explore" : "Saved"} {(!only && saved.length) || ""}
-            </button>
+            <a className="navLink" href="/saved">
+              <Heart size={18} />
+              Saved Trips
+            </a>
             <label className="currency">
               <Globe2 size={17} />
               <select
                 aria-label="Currency"
                 value={currency}
-                onChange={(e) => money(e.target.value as keyof typeof rates)}
+                onChange={(e) => {
+                  localStorage.currency = e.target.value;
+                  money(currencyPreference());
+                }}
               >
                 {Object.keys(rates).map((c) => (
                   <option key={c}>{c}</option>
@@ -195,10 +223,7 @@ export default function Home() {
         </nav>
         <div className="hero">
           <h1>Where can your budget take you?</h1>
-          <p>
-            Discover trips that fit your budget, your dates and your kind of
-            weather.
-          </p>
+          <p>Discover trips that fit your budget, dates and interests.</p>
         </div>
         <div className="bar">
           {controls.map(([Icon, label, value]) => (
@@ -213,7 +238,6 @@ export default function Home() {
           <button
             className="primary"
             onClick={() => {
-              showSaved(false);
               scroll();
             }}
           >
@@ -254,25 +278,27 @@ export default function Home() {
         </div>
         <div className="heading">
           <div>
-            <h2>{only ? "Saved destinations" : "Trips within budget"}</h2>
+            <h2>Trips within budget</h2>
             <p aria-live="polite">
               {trips.length} destinations · Sample prices in {currency} per{" "}
-              {unit}
+              person
+              <RateInfo currency={currency} fx={fx} />
             </p>
           </div>
           <div className="actions">
-            <label className="sort">
-              <select
-                aria-label="Sort results"
-                value={sort}
-                onChange={(e) => order(e.target.value)}
-              >
-                <option>Best match</option>
-                <option>Lowest price</option>
-                <option>Best weather</option>
-              </select>
-              <ChevronDown size={16} />
-            </label>
+            {!map && (
+              <label className="sort">
+                <select
+                  aria-label="Sort results"
+                  value={sort}
+                  onChange={(e) => order(e.target.value)}
+                >
+                  <option>Best match</option>
+                  <option>Lowest price</option>
+                </select>
+                <ChevronDown size={16} />
+              </label>
+            )}
             <button className="outline" onClick={() => toggle(!map)}>
               {map ? (
                 <>
@@ -290,25 +316,19 @@ export default function Home() {
         </div>
         {!trips.length ? (
           <section>
-            <h3>
-              {only
-                ? "Save a destination with the heart on its photo."
-                : "No trips fit this budget."}
-            </h3>
+            <h3>No trips fit this budget.</h3>
             <button
               className="primary"
-              onClick={() =>
-                only ? showSaved(false) : launch("Plan your trip")
-              }
+              onClick={() => launch("Plan your trip")}
             >
-              {only ? "Explore trips" : "Adjust search"}
+              Adjust search
             </button>
           </section>
         ) : map ? (
           <World
             points={trips.map((t) => ({
               ...t,
-              label: price(t.total / divisor),
+              label: price(t.total / q.people),
               open: () => view(t),
             }))}
           />
@@ -321,34 +341,28 @@ export default function Home() {
                     className="photo"
                     style={{ backgroundImage: "url(/" + t.id + ".jpg)" }}
                   >
-                    <span>
-                      <Sun size={16} />
-                      {t.temp}°C
-                    </span>
+                    <WeatherBadge trip={t} feed={feed} currency={currency} />
                   </div>
                   <div className="line">
                     <h3>{t.city}</h3>
-                    <b>{price(t.total / divisor)}</b>
+                    <b>{price(t.total / q.people)}</b>
                   </div>
                   <div className="line muted">
                     {t.country} · {short(t.start)} – {short(t.end)}
-                    <span>per {unit}</span>
+                    <span>per person</span>
                   </div>
                   <div className="tip">
-                    {t.seasonal ? t.event : t.tip}
+                    {experiences(t)[0].title}
                     <ArrowUpRight size={17} />
                   </div>
                 </button>
                 <button
                   className="heart"
                   aria-label={"Save " + t.city}
-                  aria-pressed={saved.includes(t.id)}
-                  onClick={() => heart(t.id)}
+                  aria-pressed={isSaved(t)}
+                  onClick={() => heart(t)}
                 >
-                  <Heart
-                    size={19}
-                    fill={saved.includes(t.id) ? "#ed624c" : "none"}
-                  />
+                  <Heart size={19} fill={isSaved(t) ? "#ed624c" : "none"} />
                 </button>
               </article>
             ))}
@@ -359,7 +373,11 @@ export default function Home() {
           {q.extras
             ? "Flights, rooms, meals, local transport and activities"
             : "Flights and rooms only"}{" "}
-          · Monthly highs are approximate. Exchange rates are fixed.
+          · Weather from{" "}
+          <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">
+            Open-Meteo
+          </a>
+          .
         </footer>
       </main>
       <dialog
@@ -389,29 +407,14 @@ export default function Home() {
                 {short(trip.start)} – {short(trip.end)} · {q.nights} nights ·{" "}
                 {q.people} travelling
               </p>
-              <h3>{trip.temp}°C typical high</h3>
-              <p>
-                {trip.tip}.{" "}
-                {trip.temp >= 32
-                  ? "Expect midday heat."
-                  : trip.temp < 12
-                    ? "Pack warm layers."
-                    : ""}
-              </p>
-              <p>
-                <b>
-                  {new Date(2026, trip.peak - 1, 1).toLocaleString("en", {
-                    month: "long",
-                  })}{" "}
-                  highlight
-                </b>{" "}
-                · {trip.event}. Timing can vary.
-              </p>
-              <h3>
-                Sample costs per {unit} · {currency}
-              </h3>
+              <WeatherPanel trip={trip} feed={feed} currency={currency} />
+              <p>{trip.tip}.</p>
+              <Guide key={trip.code} trip={trip} />
+              <Sandbox key={key(bookmark(trip))} item={bookmark(trip)} />
+              <h3>Sample costs per person · {currency}</h3>
               {Object.entries({
-                ["Return flights · " + q.code + " – " + trip.code]: trip.flight,
+                ["Round-trip flights · " + q.code + " – " + trip.code]:
+                  trip.flight,
                 [Math.ceil(q.people / 2) + " room(s)"]: trip.stay,
                 ...(q.extras
                   ? { "Food, transport & activities": trip.spend }
@@ -420,17 +423,15 @@ export default function Home() {
               }).map(([k, v]) => (
                 <div key={k} className="cost">
                   {k}
-                  <b>{price(v / divisor)}</b>
+                  <b>{price(v / q.people)}</b>
                 </div>
               ))}
               <p>
                 Simulated fares and room rates. Airport transfers, baggage and
                 insurance excluded.
               </p>
-              <button className="primary" onClick={() => heart(trip.id)}>
-                {saved.includes(trip.id)
-                  ? "Remove from saved"
-                  : "Save destination"}
+              <button className="primary" onClick={() => heart(trip)}>
+                {isSaved(trip) ? "Remove from saved" : "Save trip"}
               </button>
             </section>
           </>
@@ -439,8 +440,8 @@ export default function Home() {
             onSubmit={(e) => {
               e.preventDefault();
               if (invalid) return;
-              set({ ...draft, budget: draft.budget / rate });
-              showSaved(false);
+              set({ ...draft, budgetCurrency: currency });
+
               dialog.current?.close();
               scroll();
             }}
@@ -493,36 +494,14 @@ export default function Home() {
             {invalid && (
               <p>Allow enough days for your stay within a 90-day window.</p>
             )}
-            <div className="pair">
-              <label>
-                Budget ({currency})
-                <input
-                  required
-                  type="number"
-                  min={1}
-                  value={draft.budget || ""}
-                  onChange={(e) => edit({ ...draft, budget: +e.target.value })}
-                />
-              </label>
-              <label>
-                Applies to
-                <select
-                  value={+draft.group}
-                  onChange={(e) => edit({ ...draft, group: !!+e.target.value })}
-                >
-                  <option value="0">Per person</option>
-                  <option value="1">Whole group</option>
-                </select>
-              </label>
-            </div>
             <label>
-              Ideal daytime temperature · {draft.ideal}°C
+              Budget per person ({currency})
               <input
-                type="range"
-                min={0}
-                max={38}
-                value={draft.ideal}
-                onChange={(e) => edit({ ...draft, ideal: +e.target.value })}
+                required
+                type="number"
+                min={1}
+                value={draft.budget || ""}
+                onChange={(e) => edit({ ...draft, budget: +e.target.value })}
               />
             </label>
             <label>
