@@ -1,4 +1,5 @@
 "use client";
+import { Sandbox } from "../sandbox";
 import { Guide } from "../guide";
 import { useEffect, useState, useRef } from "react";
 import { ArrowLeft, Heart, PlaneTakeoff, X, Search } from "lucide-react";
@@ -352,6 +353,7 @@ export default function Saved() {
                 </p>
               )}
             </div>
+            <Sandbox key={key(detail.item)} item={detail.item} />
             <h3>Sample costs per person · {currency}</h3>
             {Object.entries({
               "Round-trip flights": detail.trip.flight,

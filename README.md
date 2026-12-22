@@ -19,3 +19,9 @@ The map uses [Natural Earth](https://www.naturalearthdata.com/) public-domain la
 ## Next steps
 
 Validate ranking with travellers. Add historical weather and precipitation, verified seasonal windows, accommodation preferences and crowd data. Evaluate fare and hotel provider coverage, caching terms and costs before integrating live quotes.
+
+## RouteStack sandbox
+
+Set ROUTESTACK_API_KEY and ROUTESTACK_API_SECRET in .env.local using the sandbox pair. Restart the server. Node 24.5+ supports the start command's environment proxy flag. The server route only calls the RouteStack sandbox and rejects production credentials.
+
+In Explore or Saved Trips, open a trip and select a flight or hotel check. These use the selected dates and adult count. Each click authenticates and searches one category. The first results are illustrative, with no guarantee of coverage. No booking or production calls are implemented. Provider rates remain separate from per-person estimates and history until fare and occupancy units are confirmed. The request limit is per server process. Add access controls and shared quota enforcement before public deployment.

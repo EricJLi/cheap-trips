@@ -1,4 +1,5 @@
 "use client";
+import { Sandbox } from "./sandbox";
 import { Guide } from "./guide";
 import { experiences } from "./seasons";
 import { useState, useEffect, useRef } from "react";
@@ -402,6 +403,7 @@ export default function Home() {
                     : ""}
               </p>
               <Guide key={trip.code} trip={trip} />
+              <Sandbox key={key(bookmark(trip))} item={bookmark(trip)} />
               <h3>Sample costs per person · {currency}</h3>
               {Object.entries({
                 ["Round-trip flights · " + q.code + " – " + trip.code]:

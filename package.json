@@ -4,7 +4,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build --webpack",
-    "start": "next start"
+    "start": "node --use-env-proxy node_modules/next/dist/bin/next start"
   },
   "dependencies": {
     "@fontsource/dm-sans": "^5.3.1",

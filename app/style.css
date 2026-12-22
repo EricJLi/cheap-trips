@@ -732,3 +732,11 @@ section p {
   font-size: 12px;
   margin-top: 12px;
 }
+.sandbox button {
+  width: 100%;
+  margin: 10px 0;
+  background: white;
+}
+.sandbox button:disabled {
+  cursor: wait;
+}
