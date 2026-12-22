@@ -149,9 +149,6 @@ export function WeatherPanel({ trip, feed, currency }: WeatherProps) {
     <div className="weatherPanel">
       <div className="line">
         <b>{w.covered ? "Trip forecast" : "Typical weather"}</b>
-        <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">
-          Open-Meteo
-        </a>
       </div>
       <div className="weatherMetrics">
         <div>
