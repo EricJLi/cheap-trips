@@ -22,6 +22,10 @@ try {
       ),
     );
     const count = await cards.count();
+    await cards.first().click();
+    await page.getByText("Explore other seasons").click();
+    assert.equal(await page.locator(".season:visible").count(), 4);
+    await page.keyboard.press("Escape");
     await page.getByText("Beach", { exact: true }).click();
     assert((await cards.count()) < count);
     await page.locator(".heart").first().click();
@@ -53,6 +57,8 @@ try {
     assert.equal(await cards.count(), 1);
     await cards.first().click();
     await page.getByText("Estimated total").waitFor();
+    await page.getByText("Explore other seasons").click();
+    assert.equal(await page.locator(".season:visible").count(), 4);
     assert.equal(await page.locator(".observations .line").count(), 2);
     await page.keyboard.press("Escape");
     assert.equal(await cards.count(), 1);

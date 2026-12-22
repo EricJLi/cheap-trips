@@ -704,3 +704,31 @@ section p {
     grid-column: auto;
   }
 }
+.guide {
+  padding: 16px;
+  background: #f3f8f6;
+  border-radius: 16px;
+}
+.guide h3 {
+  font-size: 18px;
+}
+.season {
+  margin-top: 14px;
+}
+.season small {
+  color: #007964;
+  font-weight: 700;
+}
+.season p {
+  margin-top: 5px;
+}
+.guide summary {
+  cursor: pointer;
+  color: #006b58;
+  font-weight: 600;
+  padding: 13px 0 0;
+}
+.guide > p {
+  font-size: 12px;
+  margin-top: 12px;
+}

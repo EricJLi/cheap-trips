@@ -1,4 +1,6 @@
 "use client";
+import { Guide } from "./guide";
+import { experiences } from "./seasons";
 import { useState, useEffect, useRef } from "react";
 import dynamic from "next/dynamic";
 import {
@@ -338,7 +340,7 @@ export default function Home() {
                     <span>per person</span>
                   </div>
                   <div className="tip">
-                    {t.seasonal ? t.event : t.tip}
+                    {experiences(t)[0].title}
                     <ArrowUpRight size={17} />
                   </div>
                 </button>
@@ -398,15 +400,7 @@ export default function Home() {
                     ? "Pack warm layers."
                     : ""}
               </p>
-              <p>
-                <b>
-                  {new Date(2026, trip.peak - 1, 1).toLocaleString("en", {
-                    month: "long",
-                  })}{" "}
-                  highlight
-                </b>{" "}
-                · {trip.event}. Timing can vary.
-              </p>
+              <Guide key={trip.code} trip={trip} />
               <h3>Sample costs per person · {currency}</h3>
               {Object.entries({
                 ["Round-trip flights · " + q.code + " – " + trip.code]:

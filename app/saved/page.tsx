@@ -1,4 +1,5 @@
 "use client";
+import { Guide } from "../guide";
 import { useEffect, useState, useRef } from "react";
 import { ArrowLeft, Heart, PlaneTakeoff, X, Search } from "lucide-react";
 import {
@@ -364,10 +365,8 @@ export default function Saved() {
                 <b>{price(n / detail.item.people)}</b>
               </div>
             ))}
-            <p>
-              {detail.trip.temp}°C typical high ·{" "}
-              {detail.trip.seasonal ? detail.trip.event : detail.trip.tip}
-            </p>
+            <p>{detail.trip.temp}°C typical high</p>
+            <Guide key={detail.trip.code} trip={detail.trip} />
 
             <button className="primary" onClick={() => dialog.current?.close()}>
               Done
