@@ -269,17 +269,19 @@ export default function Home() {
             </p>
           </div>
           <div className="actions">
-            <label className="sort">
-              <select
-                aria-label="Sort results"
-                value={sort}
-                onChange={(e) => order(e.target.value)}
-              >
-                <option>Best match</option>
-                <option>Lowest price</option>
-              </select>
-              <ChevronDown size={16} />
-            </label>
+            {!map && (
+              <label className="sort">
+                <select
+                  aria-label="Sort results"
+                  value={sort}
+                  onChange={(e) => order(e.target.value)}
+                >
+                  <option>Best match</option>
+                  <option>Lowest price</option>
+                </select>
+                <ChevronDown size={16} />
+              </label>
+            )}
             <button className="outline" onClick={() => toggle(!map)}>
               {map ? (
                 <>
@@ -407,7 +409,8 @@ export default function Home() {
               </p>
               <h3>Sample costs per person · {currency}</h3>
               {Object.entries({
-                ["Round-trip flights · " + q.code + " – " + trip.code]: trip.flight,
+                ["Round-trip flights · " + q.code + " – " + trip.code]:
+                  trip.flight,
                 [Math.ceil(q.people / 2) + " room(s)"]: trip.stay,
                 ...(q.extras
                   ? { "Food, transport & activities": trip.spend }

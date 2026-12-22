@@ -67,9 +67,13 @@ try {
     assert.equal(await page.locator(".up").count(), 1);
     await page.getByText("Explore", { exact: true }).click();
     await cards.first().waitFor();
+    const sort = page.getByLabel("Sort results");
+    await sort.selectOption("Lowest price");
     await page.locator(".outline").click();
     await page.locator(".pin").first().waitFor();
+    assert.equal(await sort.count(), 0);
     await page.locator(".outline").click();
+    assert.equal(await sort.inputValue(), "Lowest price");
     await page.getByText("Filters").click();
     assert.equal(await page.getByText("Whole group").count(), 0);
     assert.match(await cards.first().innerText(), /per person/);
