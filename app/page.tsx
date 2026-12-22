@@ -407,7 +407,7 @@ export default function Home() {
               </p>
               <h3>Sample costs per person · {currency}</h3>
               {Object.entries({
-                ["Return flights · " + q.code + " – " + trip.code]: trip.flight,
+                ["Round-trip flights · " + q.code + " – " + trip.code]: trip.flight,
                 [Math.ceil(q.people / 2) + " room(s)"]: trip.stay,
                 ...(q.extras
                   ? { "Food, transport & activities": trip.spend }

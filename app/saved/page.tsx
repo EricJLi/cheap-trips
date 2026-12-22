@@ -352,7 +352,7 @@ export default function Saved() {
             </div>
             <h3>Sample costs per person · {currency}</h3>
             {Object.entries({
-              "Return flights": detail.trip.flight,
+              "Round-trip flights": detail.trip.flight,
               ["Stay · " + detail.item.nights + " nights"]: detail.trip.stay,
               ...(detail.item.extras
                 ? { "Food, transport & activities": detail.trip.spend }
