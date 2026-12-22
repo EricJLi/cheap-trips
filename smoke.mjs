@@ -24,12 +24,12 @@ try {
     const currency = page.getByLabel("Currency");
     const high = cards.first().locator(".photo span");
     const original = await high.innerText();
-    const converted = Math.round(parseInt(original, 10) * 1.8 + 32) + "°F";
+    const converted = Math.round(parseInt(original, 10) * 1.8 + 32) + "°F avg";
     await currency.selectOption("USD");
     assert.equal(await high.innerText(), converted);
     const count = await cards.count();
     await cards.first().click();
-    await page.getByText(/°F typical high/).waitFor();
+    await page.locator(".weatherMetrics").getByText(/°F/).waitFor();
     await page.getByText("Explore other seasons").click();
     assert.equal(await page.locator(".season:visible").count(), 4);
     await page.keyboard.press("Escape");
@@ -39,7 +39,10 @@ try {
     assert((await cards.count()) < count);
     await page.locator(".heart").first().click();
     await page.locator(".heart").nth(1).click();
-    const savedLink = page.getByRole("link", { name: "Saved Trips", exact: true });
+    const savedLink = page.getByRole("link", {
+      name: "Saved Trips",
+      exact: true,
+    });
     await savedLink.waitFor();
     await page.evaluate(() => {
       const items = JSON.parse(localStorage.trips);
@@ -67,7 +70,7 @@ try {
     assert.equal(await cards.count(), 1);
     await currency.selectOption("USD");
     await cards.first().click();
-    await page.getByText(/°F typical high/).waitFor();
+    await page.locator(".weatherMetrics").getByText(/°F/).waitFor();
     await page.getByText("Estimated total").waitFor();
     await page.getByText("Explore other seasons").click();
     assert.equal(await page.locator(".season:visible").count(), 4);

@@ -1,4 +1,11 @@
 "use client";
+import {
+  WeatherPanel,
+  RateInfo,
+  useForecast,
+  useExchange,
+} from "../travel-data";
+import { inRange } from "../weather";
 import { Sandbox } from "../sandbox";
 import { Guide } from "../guide";
 import { useEffect, useState, useRef } from "react";
@@ -10,9 +17,8 @@ import {
   recordPrices,
   readTrips,
   storeTrips,
-  rates,
+  type Currency,
   currencyPreference,
-  formatTemperature,
 } from "../bookmarks";
 
 const date = (d: number) =>
@@ -35,11 +41,11 @@ function row(item: Bookmark, rate: number) {
 }
 export default function Saved() {
   const [items, set] = useState<Bookmark[]>(),
-    [currency, money] = useState<keyof typeof rates>("CAD");
+    [currency, money] = useState<Currency>("CAD");
   const [search, find] = useState(""),
     [filter, filterBy] = useState("All prices"),
     [sort, sortBy] = useState("Recently saved");
-  const [detail, select] = useState<ReturnType<typeof row>>();
+  const [selected, select] = useState<Bookmark>();
   const dialog = useRef<HTMLDialogElement>(null);
   function sync() {
     set(recordPrices());
@@ -54,7 +60,12 @@ export default function Saved() {
       window.removeEventListener("pageshow", sync);
     };
   }, []);
+  const fx = useExchange();
+  const { rates } = fx;
   const rate = rates[currency];
+  const detail = selected ? row(selected, rate) : undefined;
+  const feed = useForecast(!!detail && inRange(detail.trip));
+
   const format = new Intl.NumberFormat("en-US", {
     style: "currency",
     currency,
@@ -99,7 +110,7 @@ export default function Saved() {
     );
   }
   function view(entry: ReturnType<typeof row>) {
-    select(entry);
+    select(entry.item);
     dialog.current?.showModal();
   }
   const list = (items || [])
@@ -160,6 +171,7 @@ export default function Saved() {
         </div>
         <p>
           Sample prices in {currency} per person · Changes show the latest move.
+          <RateInfo currency={currency} fx={fx} />
         </p>
         {!!items?.length && (
           <div className="tools">
@@ -368,7 +380,7 @@ export default function Saved() {
                 <b>{price(n / detail.item.people)}</b>
               </div>
             ))}
-            <p>{formatTemperature(detail.trip.temp, currency)} typical high</p>
+            <WeatherPanel trip={detail.trip} currency={currency} feed={feed} />
             <Guide key={detail.trip.code} trip={detail.trip} />
 
             <button className="primary" onClick={() => dialog.current?.close()}>

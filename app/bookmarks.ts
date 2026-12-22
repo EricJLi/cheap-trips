@@ -1,8 +1,14 @@
 import { airports, places, quote, day } from "./data";
-export const rates = { CAD: 1, USD: 0.73, EUR: 0.67, GBP: 0.57 };
-export function currencyPreference(): keyof typeof rates {
+export const fallbackRates = {
+  CAD: 1,
+  USD: 0.69664,
+  EUR: 0.65168,
+  GBP: 0.54486,
+};
+export type Currency = keyof typeof fallbackRates;
+export function currencyPreference(): Currency {
   const code = localStorage.currency;
-  return Object.hasOwn(rates, code) ? code : "CAD";
+  return Object.hasOwn(fallbackRates, code) ? code : "CAD";
 }
 export type Bookmark = {
   id: number;
@@ -78,7 +84,7 @@ export function recordPrices() {
   return changed ? storeTrips(next) : items;
 }
 
-export function formatTemperature(celsius: number, currency: keyof typeof rates) {
+export function formatTemperature(celsius: number, currency: Currency) {
   return currency === "USD"
     ? Math.round((celsius * 9) / 5 + 32) + "°F"
     : celsius + "°C";

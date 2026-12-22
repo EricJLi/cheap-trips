@@ -1,4 +1,12 @@
 "use client";
+import {
+  WeatherBadge,
+  WeatherPanel,
+  RateInfo,
+  useForecast,
+  useExchange,
+} from "./travel-data";
+import { inRange } from "./weather";
 import { Sandbox } from "./sandbox";
 import { Guide } from "./guide";
 import { experiences } from "./seasons";
@@ -15,7 +23,6 @@ import {
   LayoutGrid,
   Globe2,
   X,
-  Sun,
   Compass,
   SlidersHorizontal,
   ArrowUpRight,
@@ -28,9 +35,8 @@ import {
 import { airports, places, quote, day } from "./data";
 const World = dynamic(() => import("./map"), { ssr: false });
 import {
-  rates,
+  type Currency,
   currencyPreference,
-  formatTemperature,
   type Bookmark,
   key,
   readTrips,
@@ -50,6 +56,7 @@ const initial = {
   nights: 6,
   people: 2,
   budget: 1500,
+  budgetCurrency: "CAD" as Currency,
   extras: true,
 };
 type Trip = ReturnType<typeof quote>;
@@ -57,7 +64,7 @@ export default function Home() {
   const [q, set] = useState(initial),
     [draft, edit] = useState(initial),
     [today, date] = useState(""),
-    [currency, money] = useState<keyof typeof rates>("CAD");
+    [currency, money] = useState<Currency>("CAD");
   const [tags, tag] = useState<string[]>([]),
     [saved, save] = useState<Bookmark[]>([]),
     [map, toggle] = useState(false),
@@ -82,7 +89,11 @@ export default function Home() {
       window.removeEventListener("storage", sync);
     };
   }, []);
+  const fx = useExchange();
+  const { rates } = fx;
   const rate = rates[currency];
+  const budgetCAD = q.budget / rates[q.budgetCurrency];
+
   const price = (n: number) =>
     new Intl.NumberFormat("en-US", {
       style: "currency",
@@ -92,7 +103,7 @@ export default function Home() {
     }).format(n * rate);
   const airport = airports.find((a) => a.code === q.code)!;
   function launch(name: string) {
-    edit({ ...q, budget: Math.round(q.budget * rate) });
+    edit({ ...q, budget: Math.round(budgetCAD * rate) });
     open(name);
     dialog.current?.showModal();
   }
@@ -134,7 +145,7 @@ export default function Home() {
       let best: Trip | undefined;
       for (let t = start; t <= last; t += day) {
         const a = quote(p, airport, t, q.nights, q.people, q.extras, tags);
-        if (a.total / q.people > q.budget) continue;
+        if (a.total / q.people > budgetCAD) continue;
         if (
           !best ||
           (sort === "Lowest price"
@@ -148,6 +159,7 @@ export default function Home() {
   trips.sort((a, b) =>
     sort === "Lowest price" ? a.total - b.total : b.score - a.score,
   );
+  const feed = useForecast(trips.some((t) => inRange(t)));
   const view = (t: Trip) => {
     select(t);
     launch("Trip");
@@ -174,7 +186,7 @@ export default function Home() {
         q.nights +
         " nights",
     ],
-    [Wallet, "Budget", price(q.budget) + " / person"],
+    [Wallet, "Budget", price(budgetCAD) + " / person"],
   ] as const;
   return (
     <>
@@ -270,6 +282,7 @@ export default function Home() {
             <p aria-live="polite">
               {trips.length} destinations · Sample prices in {currency} per{" "}
               person
+              <RateInfo currency={currency} fx={fx} />
             </p>
           </div>
           <div className="actions">
@@ -328,10 +341,7 @@ export default function Home() {
                     className="photo"
                     style={{ backgroundImage: "url(/" + t.id + ".jpg)" }}
                   >
-                    <span>
-                      <Sun size={16} />
-                      {formatTemperature(t.temp, currency)}
-                    </span>
+                    <WeatherBadge trip={t} feed={feed} currency={currency} />
                   </div>
                   <div className="line">
                     <h3>{t.city}</h3>
@@ -363,7 +373,11 @@ export default function Home() {
           {q.extras
             ? "Flights, rooms, meals, local transport and activities"
             : "Flights and rooms only"}{" "}
-          · Monthly highs are approximate. Exchange rates are fixed.
+          · Weather from{" "}
+          <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">
+            Open-Meteo
+          </a>
+          .
         </footer>
       </main>
       <dialog
@@ -393,15 +407,8 @@ export default function Home() {
                 {short(trip.start)} – {short(trip.end)} · {q.nights} nights ·{" "}
                 {q.people} travelling
               </p>
-              <h3>{formatTemperature(trip.temp, currency)} typical high</h3>
-              <p>
-                {trip.tip}.{" "}
-                {trip.temp >= 32
-                  ? "Expect midday heat."
-                  : trip.temp < 12
-                    ? "Pack warm layers."
-                    : ""}
-              </p>
+              <WeatherPanel trip={trip} feed={feed} currency={currency} />
+              <p>{trip.tip}.</p>
               <Guide key={trip.code} trip={trip} />
               <Sandbox key={key(bookmark(trip))} item={bookmark(trip)} />
               <h3>Sample costs per person · {currency}</h3>
@@ -433,7 +440,7 @@ export default function Home() {
             onSubmit={(e) => {
               e.preventDefault();
               if (invalid) return;
-              set({ ...draft, budget: draft.budget / rate });
+              set({ ...draft, budgetCurrency: currency });
 
               dialog.current?.close();
               scroll();

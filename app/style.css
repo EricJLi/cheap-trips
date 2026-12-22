@@ -740,3 +740,92 @@ section p {
 .sandbox button:disabled {
   cursor: wait;
 }
+.fxNote {
+  display: block;
+  margin-top: 5px;
+  font-size: 13px;
+  color: #4c6561;
+}
+.fxNote a,
+.weatherPanel a,
+footer a {
+  color: #006c5b;
+  text-underline-offset: 3px;
+}
+.weatherPanel {
+  padding: 16px;
+  border: 1px solid #dce7e5;
+  border-radius: 16px;
+}
+.weatherPanel a {
+  font-size: 12px;
+}
+.weatherMetrics {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr 1fr;
+  text-align: center;
+  margin: 15px 0;
+  color: #526b66;
+  font-size: 12px;
+}
+.weatherMetrics div {
+  display: grid;
+  gap: 4px;
+  justify-items: center;
+}
+.weatherMetrics div + div {
+  border-left: 1px solid #dce7e5;
+}
+.weatherMetrics svg,
+.photo span svg {
+  color: #007964;
+}
+.weatherMetrics b {
+  font-size: 15px;
+  color: #163431;
+}
+.weatherPanel p,
+.savedPage .weatherPanel p {
+  font-size: 12px;
+  margin: 0;
+}
+@media (max-width: 420px) {
+  .weatherPanel {
+    padding: 12px;
+  }
+  .weatherMetrics b {
+    font-size: 13px;
+  }
+  .weatherMetrics {
+    font-size: 11px;
+  }
+}
+.dailyForecast {
+  margin-block: 10px 14px;
+}
+.dailyForecast summary {
+  font-weight: 600;
+  color: #006b58;
+  cursor: pointer;
+  font-size: 14px;
+}
+.dailyForecast table {
+  margin-top: 10px;
+  font-variant-numeric: tabular-nums;
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 13px;
+  text-align: right;
+}
+.dailyForecast :is(th, td) {
+  padding: 8px 0;
+  border-bottom: 1px solid #e3eae8;
+}
+.dailyForecast th:first-child {
+  text-align: left;
+}
+@media (max-width: 410px) {
+  .dailyForecast table {
+    font-size: 11px;
+  }
+}
