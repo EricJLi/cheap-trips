@@ -1,6 +1,6 @@
 # Cheap Trips
 
-Explore 30 destinations by total trip cost, available dates, and interests. The prototype runs without API keys. Saved destinations stay in the current browser and are repriced for the current search.
+Explore 30 destinations by total trip cost, available dates, and interests. The prototype runs without API keys. Saved trips stay in the current browser. The saved page recalculates the same itinerary and compares per-person prices with the last saved or opened estimate. Older destination-only bookmarks use a labelled default itinerary. Estimates are deterministic until the underlying data or model changes.
 
 ## Development
 

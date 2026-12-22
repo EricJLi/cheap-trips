@@ -24,7 +24,14 @@ import {
 } from "lucide-react";
 import { airports, places, quote, day } from "./data";
 const World = dynamic(() => import("./map"), { ssr: false });
-const rates = { CAD: 1, USD: 0.73, EUR: 0.67, GBP: 0.57 };
+import {
+  rates,
+  currencyPreference,
+  type Bookmark,
+  key,
+  readTrips,
+  storeTrips,
+} from "./bookmarks";
 const iso = (t: number) => new Date(t).toISOString().slice(0, 10);
 const short = (t: number) =>
   new Date(t).toLocaleDateString("en-US", {
@@ -48,8 +55,7 @@ export default function Home() {
     [today, date] = useState(""),
     [currency, money] = useState<keyof typeof rates>("CAD");
   const [tags, tag] = useState<string[]>([]),
-    [saved, save] = useState<number[]>([]),
-    [only, showSaved] = useState(false),
+    [saved, save] = useState<Bookmark[]>([]),
     [map, toggle] = useState(false),
     [sort, order] = useState("Best match");
   const [panel, open] = useState(""),
@@ -60,7 +66,17 @@ export default function Home() {
     const now = Date.now();
     date(iso(now));
     set({ ...initial, from: iso(now + 30 * day), to: iso(now + 43 * day) });
-    save(JSON.parse(localStorage.trips || "[]"));
+    function sync() {
+      save(readTrips());
+      money(currencyPreference());
+    }
+    sync();
+    window.addEventListener("pageshow", sync);
+    window.addEventListener("storage", sync);
+    return () => {
+      window.removeEventListener("pageshow", sync);
+      window.removeEventListener("storage", sync);
+    };
   }, []);
   const rate = rates[currency];
   const price = (n: number) =>
@@ -79,25 +95,42 @@ export default function Home() {
   function scroll() {
     results.current?.scrollIntoView({ behavior: "smooth" });
   }
-  function heart(id: number) {
-    const next = saved.includes(id)
-      ? saved.filter((x) => x !== id)
-      : [...saved, id];
-    save(next);
-    localStorage.trips = JSON.stringify(next);
+  function bookmark(t: Trip): Bookmark {
+    return {
+      id: t.id,
+      start: t.start,
+      code: q.code,
+      people: q.people,
+      nights: q.nights,
+      extras: q.extras,
+      previous: t.total / q.people,
+    };
+  }
+  function isSaved(t: Trip) {
+    return saved.some((x) => key(x) === key(bookmark(t)));
+  }
+  function heart(t: Trip) {
+    const item = bookmark(t);
+    const items = readTrips();
+    save(
+      storeTrips(
+        items.some((x) => key(x) === key(item))
+          ? items.filter((x) => key(x) !== key(item))
+          : [item, ...items],
+      ),
+    );
   }
   const start = Date.parse(q.from),
     last = Date.parse(q.to) - day * q.nights;
   const trips: Trip[] = [];
   if (q.from)
     for (const p of places) {
-      if (!only && tags.length && !tags.some((x) => p.tags.includes(x)))
-        continue;
-      if (p.code === q.code || (only && !saved.includes(p.id))) continue;
+      if (tags.length && !tags.some((x) => p.tags.includes(x))) continue;
+      if (p.code === q.code) continue;
       let best: Trip | undefined;
       for (let t = start; t <= last; t += day) {
         const a = quote(p, airport, t, q.nights, q.people, q.extras, tags);
-        if (!only && a.total / q.people > q.budget) continue;
+        if (a.total / q.people > q.budget) continue;
         if (
           !best ||
           (sort === "Lowest price"
@@ -150,21 +183,19 @@ export default function Home() {
             Cheap Trips
           </strong>
           <div className="actions">
-            <button
-              onClick={() => {
-                showSaved(!only);
-                scroll();
-              }}
-            >
-              <Heart size={18} fill={only ? "currentColor" : "none"} />
-              {only ? "Explore" : "Saved"} {(!only && saved.length) || ""}
-            </button>
+            <a className="navLink" href="/saved">
+              <Heart size={18} />
+              Saved {saved.length || ""}
+            </a>
             <label className="currency">
               <Globe2 size={17} />
               <select
                 aria-label="Currency"
                 value={currency}
-                onChange={(e) => money(e.target.value as keyof typeof rates)}
+                onChange={(e) => {
+                  localStorage.currency = e.target.value;
+                  money(currencyPreference());
+                }}
               >
                 {Object.keys(rates).map((c) => (
                   <option key={c}>{c}</option>
@@ -191,7 +222,6 @@ export default function Home() {
           <button
             className="primary"
             onClick={() => {
-              showSaved(false);
               scroll();
             }}
           >
@@ -232,7 +262,7 @@ export default function Home() {
         </div>
         <div className="heading">
           <div>
-            <h2>{only ? "Saved destinations" : "Trips within budget"}</h2>
+            <h2>Trips within budget</h2>
             <p aria-live="polite">
               {trips.length} destinations · Sample prices in {currency} per{" "}
               person
@@ -267,18 +297,12 @@ export default function Home() {
         </div>
         {!trips.length ? (
           <section>
-            <h3>
-              {only
-                ? "Save a destination with the heart on its photo."
-                : "No trips fit this budget."}
-            </h3>
+            <h3>No trips fit this budget.</h3>
             <button
               className="primary"
-              onClick={() =>
-                only ? showSaved(false) : launch("Plan your trip")
-              }
+              onClick={() => launch("Plan your trip")}
             >
-              {only ? "Explore trips" : "Adjust search"}
+              Adjust search
             </button>
           </section>
         ) : map ? (
@@ -319,13 +343,10 @@ export default function Home() {
                 <button
                   className="heart"
                   aria-label={"Save " + t.city}
-                  aria-pressed={saved.includes(t.id)}
-                  onClick={() => heart(t.id)}
+                  aria-pressed={isSaved(t)}
+                  onClick={() => heart(t)}
                 >
-                  <Heart
-                    size={19}
-                    fill={saved.includes(t.id) ? "#ed624c" : "none"}
-                  />
+                  <Heart size={19} fill={isSaved(t) ? "#ed624c" : "none"} />
                 </button>
               </article>
             ))}
@@ -402,10 +423,8 @@ export default function Home() {
                 Simulated fares and room rates. Airport transfers, baggage and
                 insurance excluded.
               </p>
-              <button className="primary" onClick={() => heart(trip.id)}>
-                {saved.includes(trip.id)
-                  ? "Remove from saved"
-                  : "Save destination"}
+              <button className="primary" onClick={() => heart(trip)}>
+                {isSaved(trip) ? "Remove from saved" : "Save trip"}
               </button>
             </section>
           </>
@@ -415,7 +434,7 @@ export default function Home() {
               e.preventDefault();
               if (invalid) return;
               set({ ...draft, budget: draft.budget / rate });
-              showSaved(false);
+
               dialog.current?.close();
               scroll();
             }}

@@ -25,12 +25,41 @@ try {
     await page.getByText("Beach", { exact: true }).click();
     assert((await cards.count()) < count);
     await page.locator(".heart").first().click();
-    await page.getByText(/Saved 1/).click();
+    await page.locator(".heart").nth(1).click();
+    await page.getByText(/Saved 2/).waitFor();
+    await page.evaluate(() => {
+      const items = JSON.parse(localStorage.trips);
+      items[0].previous += 75;
+      items[1].previous -= 35;
+      localStorage.trips = JSON.stringify(items);
+    });
+    await page.getByText(/Saved 2/).click();
+    await page.waitForURL("**/saved");
+    await page.locator(".down").waitFor();
+    assert.equal(await cards.count(), 2);
+    assert.match(await page.locator(".up").innerText(), /Up .35/);
+    assert.match(await page.locator(".down").innerText(), /Down .75/);
+    assert(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    );
+    await page.getByLabel("Sort saved trips").selectOption("Lowest price");
+    const prices = await page.locator(".card b").allInnerTexts();
+    assert(+prices[0].replace(/\D/g, "") <= +prices[1].replace(/\D/g, ""));
+    await page.getByLabel("Search saved trips").fill("xyz-no-match");
+    await page.getByText("Clear filters").click();
+    await page.getByLabel("Price change").selectOption("Price drops");
     assert.equal(await cards.count(), 1);
     await cards.first().click();
     await page.getByText("Estimated total").waitFor();
     await page.keyboard.press("Escape");
-    await page.getByText(/Explore/).click();
+    await page.getByText("Clear filters").click();
+    await page.reload();
+    await page.getByText("Price unchanged").waitFor();
+    assert.equal(await page.locator(".up").count(), 1);
+    await page.getByText("Explore", { exact: true }).click();
+    await cards.first().waitFor();
     await page.locator(".outline").click();
     await page.locator(".pin").first().waitFor();
     await page.locator(".outline").click();
