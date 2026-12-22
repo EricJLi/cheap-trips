@@ -41,7 +41,6 @@ const initial = {
   budget: 1500,
   group: false,
   extras: true,
-  ideal: 25,
 };
 type Trip = ReturnType<typeof quote>;
 export default function Home() {
@@ -100,35 +99,20 @@ export default function Home() {
       if (p.code === q.code || (only && !saved.includes(p.id))) continue;
       let best: Trip | undefined;
       for (let t = start; t <= last; t += day) {
-        const a = quote(
-          p,
-          airport,
-          t,
-          q.nights,
-          q.people,
-          q.extras,
-          tags,
-          q.ideal,
-        );
+        const a = quote(p, airport, t, q.nights, q.people, q.extras, tags);
         if (!only && a.total / divisor > q.budget) continue;
         if (
           !best ||
           (sort === "Lowest price"
             ? a.total < best.total
-            : sort === "Best weather"
-              ? Math.abs(a.temp - q.ideal) < Math.abs(best.temp - q.ideal)
-              : a.score > best.score)
+            : a.score > best.score)
         )
           best = a;
       }
       if (best) trips.push(best);
     }
   trips.sort((a, b) =>
-    sort === "Lowest price"
-      ? a.total - b.total
-      : sort === "Best weather"
-        ? Math.abs(a.temp - q.ideal) - Math.abs(b.temp - q.ideal)
-        : b.score - a.score,
+    sort === "Lowest price" ? a.total - b.total : b.score - a.score,
   );
   const view = (t: Trip) => {
     select(t);
@@ -195,10 +179,7 @@ export default function Home() {
         </nav>
         <div className="hero">
           <h1>Where can your budget take you?</h1>
-          <p>
-            Discover trips that fit your budget, your dates and your kind of
-            weather.
-          </p>
+          <p>Discover trips that fit your budget, dates and interests.</p>
         </div>
         <div className="bar">
           {controls.map(([Icon, label, value]) => (
@@ -269,7 +250,6 @@ export default function Home() {
               >
                 <option>Best match</option>
                 <option>Lowest price</option>
-                <option>Best weather</option>
               </select>
               <ChevronDown size={16} />
             </label>
@@ -515,16 +495,6 @@ export default function Home() {
                 </select>
               </label>
             </div>
-            <label>
-              Ideal daytime temperature · {draft.ideal}°C
-              <input
-                type="range"
-                min={0}
-                max={38}
-                value={draft.ideal}
-                onChange={(e) => edit({ ...draft, ideal: +e.target.value })}
-              />
-            </label>
             <label>
               <input
                 type="checkbox"

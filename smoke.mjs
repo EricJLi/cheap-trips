@@ -33,6 +33,9 @@ try {
     await page.locator(".pin").first().waitFor();
     await page.locator(".outline").click();
     await page.getByText("Filters").click();
+    assert.equal(await page.locator("input[type=range]").count(), 0);
+    assert.equal(await page.getByText("Best weather").count(), 0);
+    assert.match(await cards.first().innerText(), /°C/);
     await page.getByLabel("Budget (CAD)").fill("5");
     await page.getByText("Find trips").click();
     await page.getByText("No trips fit this budget.").waitFor();

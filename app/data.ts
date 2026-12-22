@@ -570,7 +570,6 @@ export function quote(
   people: number,
   extras: boolean,
   interests: string[],
-  ideal: number,
 ) {
   const r = Math.PI / 180;
   const km =
@@ -603,7 +602,6 @@ export function quote(
   const total = flight + stay + spend;
   const score =
     35 / (1 + total / people / 1000) +
-    20 * Math.max(0, 1 - Math.abs(temp - ideal) / 20) +
     (15 * interests.filter((x) => p.tags.includes(x)).length) /
       Math.max(1, interests.length) +
     15 * Number(seasonal) +
