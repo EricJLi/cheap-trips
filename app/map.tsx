@@ -29,7 +29,7 @@ export default function World({
     if (points.length)
       m.fitBounds(
         points.map((p) => [p.lat, p.lng]),
-        { padding: [45, 40], maxZoom: 5 },
+        { padding: [45, 40], maxZoom: 5, animate: false },
       );
     return () => {
       m.remove();

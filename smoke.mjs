@@ -8,7 +8,9 @@ try {
   for (const width of [1400, 390]) {
     const page = await browser.newPage({ viewport: { width, height: 940 } });
     page.setDefaultTimeout(5000);
-    page.on("pageerror", console.error);
+    page.on("pageerror", (error) => {
+      throw error;
+    });
     await page.goto(process.env.URL || "http://localhost:3000");
     const cards = page.locator(".card");
     await cards.first().waitFor();
