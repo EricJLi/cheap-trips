@@ -747,7 +747,6 @@ section p {
   color: #4c6561;
 }
 .fxNote a,
-.weatherPanel a,
 footer a {
   color: #006c5b;
   text-underline-offset: 3px;
@@ -756,9 +755,6 @@ footer a {
   padding: 16px;
   border: 1px solid #dce7e5;
   border-radius: 16px;
-}
-.weatherPanel a {
-  font-size: 12px;
 }
 .weatherMetrics {
   display: grid;

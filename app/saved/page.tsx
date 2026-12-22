@@ -308,7 +308,11 @@ export default function Saved() {
         )}
         <footer>
           Saved on this browser only. Prices are simulated and refresh when you
-          visit this page.
+          visit this page. Weather from{" "}
+          <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">
+            Open-Meteo
+          </a>
+          .
         </footer>
       </main>
       <dialog
