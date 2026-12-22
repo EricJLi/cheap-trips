@@ -5,6 +5,7 @@ import {
   type Bookmark,
   estimate,
   key,
+  recordPrices,
   readTrips,
   storeTrips,
   rates,
@@ -21,11 +22,13 @@ const date = (d: number) =>
 function row(item: Bookmark, rate: number) {
   const trip = estimate(item);
   const current = trip.total / item.people;
+  const history = item.history ?? [];
+  const prior = history.at(-2)?.amount;
   const change =
-    item.previous === null
+    prior === undefined
       ? 0
-      : Math.round(current * rate) - Math.round(item.previous * rate);
-  return { item, trip, current, change };
+      : Math.round(current * rate) - Math.round(prior * rate);
+  return { item, trip, current, change, history, prior };
 }
 export default function Saved() {
   const [items, set] = useState<Bookmark[]>(),
@@ -36,7 +39,7 @@ export default function Saved() {
   const [detail, select] = useState<ReturnType<typeof row>>();
   const dialog = useRef<HTMLDialogElement>(null);
   function sync() {
-    set(readTrips());
+    set(recordPrices());
     money(currencyPreference());
   }
   useEffect(() => {
@@ -56,25 +59,45 @@ export default function Saved() {
     maximumFractionDigits: 0,
   });
   const price = (n: number) => format.format(n * rate);
-  function badge({ item, change }: ReturnType<typeof row>) {
-    if (item.previous === null)
-      return <span className="delta">First estimate</span>;
-    if (!change) return <span className="delta">Price unchanged</span>;
+  function badge({ change, prior }: ReturnType<typeof row>) {
+    if (!change) return null;
     return (
       <span className={"delta " + (change < 0 ? "down" : "up")}>
-        {change < 0 ? "↓ Down" : "↑ Up"} {format.format(Math.abs(change))} · was{" "}
-        {price(item.previous)}
+        {change < 0 ? "↓ Down" : "↑ Up"} {format.format(Math.abs(change))}{" "}
+        <s>{price(prior!)}</s>
       </span>
+    );
+  }
+  function trend({ history, change }: ReturnType<typeof row>) {
+    if (history.length < 2) return null;
+    const points = history.map((h) => h.amount);
+    const low = Math.min(...points),
+      range = Math.max(...points) - low || 1;
+    const xy = points.map((n, i) => [
+      3 + (i * 114) / (points.length - 1),
+      34 - (30 * (n - low)) / range,
+    ]);
+    return (
+      <svg
+        aria-hidden="true"
+        className="spark"
+        viewBox="0 0 120 38"
+        style={{ color: change > 0 ? "#b04727" : "#007964" }}
+      >
+        <polyline
+          points={xy.map((p) => p.join(",")).join(" ")}
+          stroke="currentColor"
+          strokeWidth="2.5"
+          fill="none"
+          strokeLinejoin="round"
+        />
+        <circle cx="117" cy={xy.at(-1)![1]} r="3" fill="currentColor" />
+      </svg>
     );
   }
   function view(entry: ReturnType<typeof row>) {
     select(entry);
     dialog.current?.showModal();
-    storeTrips(
-      readTrips().map((x) =>
-        key(x) === key(entry.item) ? { ...x, previous: entry.current } : x,
-      ),
-    );
   }
   const list = (items || [])
     .map((x) => row(x, rate))
@@ -89,7 +112,7 @@ export default function Saved() {
             ? change < 0
             : filter === "Price increases"
               ? change > 0
-              : change === 0 && item.previous !== null)),
+              : change === 0)),
     )
     .sort((a, b) =>
       sort === "Lowest price"
@@ -133,8 +156,7 @@ export default function Saved() {
           </select>
         </div>
         <p>
-          Sample prices per person in {currency}. Changes compare the same trip
-          with its price when you saved it or last opened its details here.
+          Sample prices in {currency} per person · Changes show the latest move.
         </p>
         {!!items?.length && (
           <div className="tools">
@@ -216,23 +238,40 @@ export default function Saved() {
                     <div
                       className="photo"
                       style={{ backgroundImage: "url(/" + trip.id + ".jpg)" }}
-                    >
-                      {badge(entry)}
+                    ></div>
+                    <div className="inset">
+                      <div className="line">
+                        <h3>{trip.city}</h3>
+                        <span className="route">
+                          {item.code} → {trip.code}
+                        </span>
+                      </div>
+                      <div className="muted">
+                        {date(trip.start)} – {date(trip.end)}
+                      </div>
+                      <div className="muted">
+                        {trip.country} · {item.nights} nights · {item.people}{" "}
+                        {item.people === 1 ? "adult" : "adults"}
+                      </div>
+                      {item.legacy && (
+                        <small>Earlier bookmark · default itinerary</small>
+                      )}
+                      <div className="fare">
+                        <div>
+                          <b>{price(current)}</b> <span>per person</span>
+                          {badge(entry)}
+                        </div>
+                        {trend(entry)}
+                      </div>
+                      <div className="historyLink">
+                        Price history{" "}
+                        <span>
+                          {entry.history.length}{" "}
+                          {entry.history.length === 1 ? "price" : "prices"}{" "}
+                          &nbsp; →
+                        </span>
+                      </div>
                     </div>
-                    <div className="line">
-                      <h3>{trip.city}</h3>
-                      <b>{price(current)}</b>
-                    </div>
-                    <div className="muted">
-                      {item.code} → {trip.code} · {trip.country} · {item.people}{" "}
-                      {item.people === 1 ? "adult" : "adults"}
-                    </div>
-                    <div className="tip">
-                      {date(trip.start)} – {date(trip.end)}
-                    </div>
-                    {item.legacy && (
-                      <small>Earlier bookmark · default itinerary</small>
-                    )}
                   </button>
                   <button
                     className="heart"
@@ -259,7 +298,7 @@ export default function Saved() {
       </main>
       <dialog
         ref={dialog}
-        onClose={sync}
+
         onClick={(e) => {
           if (e.target === dialog.current) dialog.current.close();
         }}
@@ -279,7 +318,38 @@ export default function Saved() {
               {date(detail.trip.start)} – {date(detail.trip.end)} ·{" "}
               {detail.item.people} travelling
             </p>
-            {badge(detail)}
+            <div className="historyPanel">
+              <div className="line">
+                <h3>Price history</h3>
+                <b>{price(detail.current)}</b>
+              </div>
+              {badge(detail)}
+              {trend(detail)}
+              <div className="observations">
+                {detail.history
+                  .slice()
+                  .reverse()
+                  .map(({ at, amount }, i) => (
+                    <div key={i} className="line">
+                      <span>
+                        {at === null
+                          ? "Earlier estimate"
+                          : new Date(at).toLocaleString("en-CA", {
+                              dateStyle: "medium",
+                              timeStyle: "short",
+                            })}
+                      </span>
+                      <b>{price(amount)}</b>
+                    </div>
+                  ))}
+              </div>
+              {detail.history.length === 1 && (
+                <p>
+                  Tracking started. New prices will appear here when the
+                  estimate changes.
+                </p>
+              )}
+            </div>
             <h3>Sample costs per person · {currency}</h3>
             {Object.entries({
               "Return flights": detail.trip.flight,
@@ -298,7 +368,7 @@ export default function Saved() {
               {detail.trip.temp}°C typical high ·{" "}
               {detail.trip.seasonal ? detail.trip.event : detail.trip.tip}
             </p>
-            <p>This estimate will be used for your next price comparison.</p>
+
             <button className="primary" onClick={() => dialog.current?.close()}>
               Done
             </button>

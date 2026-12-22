@@ -518,16 +518,6 @@ section p {
 .savedPage a.primary {
   text-decoration: none;
 }
-.savedPage .delta {
-  display: inline-block;
-  width: fit-content;
-  background: #f3f6f6;
-  color: #3b5050;
-  border-radius: 24px;
-  padding: 8px 12px;
-  font-weight: 700;
-  font-size: 13px;
-}
 .savedPage .down {
   background: #dcfce7;
   color: #006044;
@@ -556,5 +546,127 @@ section p {
   }
   .savedPage main {
     padding-top: 26px;
+  }
+}
+.savedPage main {
+  width: min(1120px, 90%);
+  padding-block: 40px;
+}
+.savedPage nav {
+  width: min(1120px, 90%);
+}
+.savedPage .grid {
+  gap: 24px;
+}
+.savedPage article {
+  overflow: hidden;
+  border: 1px solid #dbe6e2;
+  border-radius: 20px;
+  box-shadow: 0 5px 14px #153e3410;
+}
+.savedPage .photo {
+  margin: 0;
+  border-radius: 0;
+  aspect-ratio: 1.85;
+}
+.savedPage .card:hover {
+  opacity: 1;
+  background: #fafdfc;
+}
+.inset {
+  padding: 20px;
+}
+.route,
+.fare span,
+.historyLink span {
+  font-size: 13px;
+  color: #586e6b;
+}
+.inset .muted {
+  margin-top: 6px;
+}
+.fare,
+.historyLink {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.fare {
+  margin: 16px 0;
+  border-top: 1px solid #e2ebe8;
+  padding-top: 14px;
+  min-height: 76px;
+}
+.fare b {
+  font-size: 25px;
+  letter-spacing: -0.8px;
+}
+.savedPage .delta {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  width: fit-content;
+  padding: 3px 7px;
+  border-radius: 6px;
+  margin-top: 4px;
+}
+.delta s {
+  margin-left: 3px;
+  font-weight: 400;
+}
+.spark {
+  width: 32%;
+}
+.historyLink {
+  color: #007964;
+  font-size: 14px;
+  padding-top: 13px;
+  border-top: 1px solid #e2ebe8;
+}
+.historyPanel {
+  background: #f3f8f6;
+  padding: 16px;
+  border-radius: 14px;
+}
+.historyPanel .spark {
+  display: block;
+  width: 100%;
+  height: 100px;
+  margin: 14px auto;
+}
+.observations {
+  max-height: 128px;
+  overflow: auto;
+  margin-top: 10px;
+}
+.observations .line {
+  padding: 8px 0;
+  border-top: 1px solid #dce8e4;
+  font-size: 13px;
+}
+.savedPage dialog section {
+  gap: 13px;
+}
+.savedPage dialog h2 {
+  padding-right: 38px;
+}
+@media (max-width: 700px) {
+  .savedPage main {
+    padding-block: 24px;
+  }
+  .inset {
+    padding: 16px;
+  }
+  .savedPage .tools {
+    margin: 20px 0;
+  }
+  .savedPage .grid {
+    gap: 18px;
+  }
+  .tools select {
+    padding-inline: 9px;
+  }
+  .route {
+    font-size: 12px;
   }
 }

@@ -103,7 +103,7 @@ export default function Home() {
       people: q.people,
       nights: q.nights,
       extras: q.extras,
-      previous: t.total / q.people,
+      history: [{ at: Date.now(), amount: t.total / q.people }],
     };
   }
   function isSaved(t: Trip) {

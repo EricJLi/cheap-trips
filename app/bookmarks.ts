@@ -11,7 +11,8 @@ export type Bookmark = {
   nights: number;
   people: number;
   extras: boolean;
-  previous: number | null;
+  previous?: number | null;
+  history?: { at: number | null; amount: number }[];
   legacy?: boolean;
 };
 export const key = (b: Bookmark) =>
@@ -51,4 +52,28 @@ export function readTrips(): Bookmark[] {
         : x,
     ),
   );
+}
+
+// Keep distinct per-person quotes in CAD so changing currency never creates a price event.
+export function recordPrices() {
+  const items = readTrips();
+  let changed = false;
+  const next = items.map((item) => {
+    const trip = estimate(item);
+    const amount = trip.total / item.people;
+    const history =
+      item.history ??
+      (item.previous == null ? [] : [{ at: null, amount: item.previous }]);
+    if (item.history && history.at(-1)?.amount === amount) return item;
+    changed = true;
+    const { previous, ...rest } = item;
+    return {
+      ...rest,
+      history:
+        history.at(-1)?.amount === amount
+          ? history
+          : [...history, { amount, at: Date.now() }],
+    };
+  });
+  return changed ? storeTrips(next) : items;
 }

@@ -29,8 +29,8 @@ try {
     await page.getByText(/Saved 2/).waitFor();
     await page.evaluate(() => {
       const items = JSON.parse(localStorage.trips);
-      items[0].previous += 75;
-      items[1].previous -= 35;
+      items[0].history[0].amount += 75;
+      items[1].history[0].amount -= 35;
       localStorage.trips = JSON.stringify(items);
     });
     await page.getByText(/Saved 2/).click();
@@ -53,10 +53,17 @@ try {
     assert.equal(await cards.count(), 1);
     await cards.first().click();
     await page.getByText("Estimated total").waitFor();
+    assert.equal(await page.locator(".observations .line").count(), 2);
     await page.keyboard.press("Escape");
-    await page.getByText("Clear filters").click();
+    assert.equal(await cards.count(), 1);
     await page.reload();
-    await page.getByText("Price unchanged").waitFor();
+    await page.locator(".card .down").waitFor();
+    assert.deepEqual(
+      await page.evaluate(() =>
+        JSON.parse(localStorage.trips).map((t) => t.history.length),
+      ),
+      [2, 2],
+    );
     assert.equal(await page.locator(".up").count(), 1);
     await page.getByText("Explore", { exact: true }).click();
     await cards.first().waitFor();
