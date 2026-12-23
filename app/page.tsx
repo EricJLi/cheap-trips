@@ -8,7 +8,7 @@ import {
 } from "./travel-data";
 import { inRange } from "./weather";
 import { Sandbox } from "./sandbox";
-import { Guide, cover } from "./guide";
+import { Guide, DestinationPhoto } from "./guide";
 import { experiences } from "./seasons";
 import { useMemo, useState, useEffect, useRef } from "react";
 import dynamic from "next/dynamic";
@@ -397,13 +397,9 @@ export default function Home() {
               {trips.slice(0, limit).map((t) => (
                 <article key={t.id}>
                   <button className="card" onClick={() => view(t)}>
-                    <div
-                      className="photo"
-                      style={cover(t)}
-                      data-airport={t.guided ? undefined : t.code}
-                    >
+                    <DestinationPhoto trip={t}>
                       <WeatherBadge trip={t} feed={feed} currency={currency} />
-                    </div>
+                    </DestinationPhoto>
                     <div className="line">
                       <h3>{t.city}</h3>
                       <b>{price(t.total / q.people)}</b>
@@ -448,7 +444,10 @@ export default function Home() {
           <a href="https://www.worldclim.org/data/worldclim21.html">
             WorldClim
           </a>
-          .
+          {" · "}
+          <a href="/photos" target="_blank" rel="noreferrer">
+            Photo credits
+          </a>
         </footer>
       </main>
       <dialog
@@ -466,11 +465,7 @@ export default function Home() {
         </button>
         {panel === "Trip" && trip ? (
           <>
-            <div
-              className="photo"
-              style={cover(trip)}
-              data-airport={trip.guided ? undefined : trip.code}
-            />
+            <DestinationPhoto trip={trip} eager />
             <section>
               <h2>
                 {trip.city}, {trip.country}

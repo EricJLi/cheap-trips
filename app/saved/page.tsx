@@ -7,7 +7,7 @@ import {
 } from "../travel-data";
 import { inRange } from "../weather";
 import { Sandbox } from "../sandbox";
-import { Guide, cover } from "../guide";
+import { Guide, DestinationPhoto } from "../guide";
 import { useEffect, useState, useRef } from "react";
 import { ArrowLeft, Heart, PlaneTakeoff, X, Search } from "lucide-react";
 import {
@@ -252,11 +252,7 @@ export default function Saved() {
               return (
                 <article key={key(item)}>
                   <button className="card" onClick={() => view(entry)}>
-                    <div
-                      className="photo"
-                      style={cover(trip)}
-                      data-airport={trip.guided ? undefined : trip.code}
-                    ></div>
+                    <DestinationPhoto trip={trip} />
                     <div className="inset">
                       <div className="line">
                         <h3>{trip.city}</h3>
@@ -319,7 +315,10 @@ export default function Saved() {
           <a href="https://www.worldclim.org/data/worldclim21.html">
             WorldClim
           </a>
-          .
+          {" · "}
+          <a href="/photos" target="_blank" rel="noreferrer">
+            Photo credits
+          </a>
         </footer>
       </main>
       <dialog

@@ -33,3 +33,7 @@ Destination illustrations from [Unsplash](https://unsplash.com/license). Some ar
 - 45.jpg https://images.unsplash.com/photo-1531366936337-7c912a4589a7
 
 The four seasonal panoramas in `public/banners/` were generated for Cheap Trips. These are illustrative landscapes.
+
+## Additional destinations
+
+The 1,117 photos in `public/places` correspond to IATA codes in `app/catalog.json`. They show the destination or its surrounding area. Sources are Wikimedia Commons, matched through local articles and Commons listings. The searchable [/photos](/photos) page and [credits file](app/photos/credits.json) list each filename, author, license and license URL where applicable. Find each original at `https://commons.wikimedia.org/wiki/File:` followed by the URL-encoded filename. Files were resized, converted to WebP and displayed with a responsive crop. Each retains its listed license. For new photos, include the credit record and run `node scripts/photo-test.mjs` with the site running.
