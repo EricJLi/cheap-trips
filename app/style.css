@@ -873,6 +873,9 @@ footer a {
   color: #526b66;
   font-size: 12px;
 }
+.weatherMetrics:last-child {
+  margin-bottom: 0;
+}
 .weatherMetrics div {
   display: grid;
   gap: 4px;

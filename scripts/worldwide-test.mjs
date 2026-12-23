@@ -41,10 +41,8 @@ try {
     await page.locator(".outline").click();
     await page.getByLabel("Search destinations").fill("Lisbon");
     await rows.filter({ hasText: "Lisbon" }).first().click();
-    await page
-      .locator("dialog")
-      .getByText(/WorldClim 1970/)
-      .waitFor();
+    await page.locator(".weatherMetrics").waitFor();
+    assert.equal(await page.locator(".weatherPanel p").count(), 0);
     await page.getByText("Explore other seasons").click();
     assert.equal(await page.locator(".season:visible").count(), 4);
     await page.keyboard.press("Escape");
@@ -58,6 +56,7 @@ try {
       .first()
       .waitFor();
     await page.locator(".weatherMetrics").waitFor();
+    assert.equal(await page.locator(".weatherPanel p").count(), 0);
     await page.locator(".season").first().waitFor();
     console.log(width, "worldwide passed");
   }

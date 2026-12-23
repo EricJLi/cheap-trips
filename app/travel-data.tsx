@@ -7,13 +7,7 @@ import {
   fallbackRates as fallback,
   formatTemperature,
 } from "./bookmarks";
-import {
-  type Forecast,
-  type Stay,
-  inRange,
-  outlook,
-  archivePeriod,
-} from "./weather";
+import { type Forecast, type Stay, inRange, outlook } from "./weather";
 
 type Exchange = {
   date: string;
@@ -202,20 +196,11 @@ export function WeatherPanel({
       {w.covered && (
         <DailyForecast trip={trip} feed={feed} currency={currency} />
       )}
-      <p>
-        {w.covered
-          ? "Average highs, lows and sunshine for your dates."
-          : (pending
-              ? "Checking forecast… "
-              : inRange(trip)
-                ? "Full forecast unavailable. "
-                : "") +
-            (regional ? "WorldClim 1970–2000" : archivePeriod) +
-            " monthly averages weighted by your dates."}{" "}
-        {regional
-          ? "Approximate daylight and monthly precipitation near the airport."
-          : "Wet days have at least 1 mm of precipitation."}
-      </p>
+      {!w.covered && inRange(trip) && (
+        <p role="status">
+          {pending ? "Checking forecast…" : "Full forecast unavailable."}
+        </p>
+      )}
     </div>
   );
 }
