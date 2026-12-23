@@ -77,10 +77,6 @@ export default function TripPrompt({
             <ArrowRight size={16} />
           </button>
         </div>
-        <small>
-          Use {currency} or specify a currency. Gemini may process your text.
-          Omit personal details.
-        </small>
       </form>
       <div aria-live="polite">
         {error && <p>{error}</p>}
