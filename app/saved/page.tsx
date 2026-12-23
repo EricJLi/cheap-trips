@@ -376,6 +376,8 @@ export default function Saved() {
               )}
             </div>
             <Availability
+              currency={currency}
+              fx={fx}
               destination={detail.trip.code}
               key={key(detail.item)}
               item={detail.item}

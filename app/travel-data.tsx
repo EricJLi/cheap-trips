@@ -15,7 +15,10 @@ import {
   archivePeriod,
 } from "./weather";
 
-type Exchange = { date: string; rates: typeof fallback };
+type Exchange = {
+  date: string;
+  rates: typeof fallback & Record<string, number>;
+};
 function useFeed<T>(url: string, enabled = true) {
   const [data, set] = useState<T>();
   const [failed, fail] = useState(false);
@@ -51,7 +54,15 @@ function useFeed<T>(url: string, enabled = true) {
 }
 export function useExchange() {
   const { data, failed } = useFeed<Exchange>("/api/rates");
-  return { rates: data?.rates ?? fallback, asOf: data?.date, failed };
+  // Keep the selector limited to supported display currencies.
+  const sourceRates: Record<string, number> = data?.rates ?? fallback;
+  const { CAD, USD, EUR, GBP } = sourceRates;
+  return {
+    rates: { CAD, USD, EUR, GBP },
+    sourceRates,
+    asOf: data?.date,
+    failed,
+  };
 }
 export function RateInfo({
   fx,

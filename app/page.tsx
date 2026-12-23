@@ -478,6 +478,8 @@ export default function Home() {
               <p>{trip.tip}.</p>
               <Guide key={trip.code} trip={trip} />
               <Availability
+                currency={currency}
+                fx={fx}
                 destination={trip.code}
                 key={key(bookmark(trip))}
                 item={bookmark(trip)}

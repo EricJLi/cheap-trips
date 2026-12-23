@@ -1,7 +1,8 @@
 "use client";
 import { useState } from "react";
 import { BedDouble, PlaneTakeoff, RefreshCw } from "lucide-react";
-import type { Bookmark } from "./bookmarks";
+import type { useExchange } from "./travel-data";
+import type { Bookmark, Currency } from "./bookmarks";
 import { day } from "./data";
 
 type Offer = {
@@ -13,24 +14,38 @@ type Offer = {
 };
 type Result = { offers: Offer[]; error?: string };
 
-function price(offer: Offer) {
+type AvailabilityProps = {
+  item: Bookmark;
+  destination: string;
+  currency: Currency;
+  fx: ReturnType<typeof useExchange>;
+};
+
+function price(offer: Offer, currency: Currency, fx: AvailabilityProps["fx"]) {
   if (!offer.amount || !offer.currency) return "Price unavailable";
-  return new Intl.NumberFormat("en-US", {
+  const source = fx.sourceRates[offer.currency];
+  const convert = offer.currency !== currency;
+  const supported = Number.isFinite(source) && source > 0;
+  // Both rates are units per CAD. Always convert the original provider amount.
+  const amount =
+    convert && supported
+      ? (offer.amount / source) * fx.rates[currency]
+      : offer.amount;
+  const formatted = new Intl.NumberFormat("en-US", {
     style: "currency",
-    currency: offer.currency,
+    currency: supported ? currency : offer.currency,
     currencyDisplay: "code",
-  }).format(offer.amount);
+  }).format(amount);
+  return convert && supported ? "≈ " + formatted : formatted;
 }
 
 function Lookup({
   kind,
   item,
   destination,
-}: {
-  kind: "flight" | "hotel";
-  item: Bookmark;
-  destination: string;
-}) {
+  currency,
+  fx,
+}: AvailabilityProps & { kind: "flight" | "hotel" }) {
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<Result>();
   const flight = kind === "flight";
@@ -107,10 +122,21 @@ function Lookup({
                         </small>
                       )}
                     </div>
-                    <strong>{price(offer)}</strong>
+                    <strong>{price(offer, currency, fx)}</strong>
                   </li>
                 ))}
               </ul>
+              {result.offers.some(
+                (o) =>
+                  o.amount &&
+                  o.currency &&
+                  o.currency !== currency &&
+                  !(fx.sourceRates[o.currency] > 0),
+              ) && (
+                <small>
+                  Exchange rate unavailable. Showing the original currency.
+                </small>
+              )}
               {result.offers.some((o) => o.amount) && (
                 <small>
                   {flight
@@ -126,13 +152,8 @@ function Lookup({
   );
 }
 
-export function Availability({
-  item,
-  destination,
-}: {
-  item: Bookmark;
-  destination: string;
-}) {
+export function Availability(props: AvailabilityProps) {
+  const { item } = props;
   const format = new Intl.DateTimeFormat("en-US", {
     timeZone: "UTC",
     month: "short",
@@ -152,8 +173,8 @@ export function Availability({
         Live pricing is off. Sample results won’t change your estimate or saved
         price history.
       </p>
-      <Lookup kind="flight" item={item} destination={destination} />
-      <Lookup kind="hotel" item={item} destination={destination} />
+      <Lookup kind="flight" {...props} />
+      <Lookup kind="hotel" {...props} />
     </div>
   );
 }
