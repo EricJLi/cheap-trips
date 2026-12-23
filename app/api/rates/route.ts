@@ -2,7 +2,7 @@
 export async function GET() {
   try {
     const response = await fetch(
-      "https://api.frankfurter.dev/v1/latest?base=CAD&symbols=USD,EUR,GBP",
+      "https://api.frankfurter.dev/v1/latest?base=CAD",
       {
         next: { revalidate: 3600 },
         signal: AbortSignal.timeout(6500),
@@ -22,9 +22,9 @@ export async function GET() {
       )
     )
       throw Error();
-    const { USD, EUR, GBP } = rates;
+
     return Response.json(
-      { date, rates: { CAD: 1, USD, EUR, GBP } },
+      { date, rates: { ...rates, CAD: 1 } },
       { headers: { "Cache-Control": "private, max-age=900" } },
     );
   } catch {

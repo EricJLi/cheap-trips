@@ -1,3 +1,4 @@
+import BackToTop from "./back-to-top";
 import "@fontsource/dm-sans/latin-400.css";
 import "@fontsource/dm-sans/latin-600.css";
 import "@fontsource/dm-sans/latin-700.css";
@@ -8,7 +9,10 @@ export const metadata = { title: "Cheap Trips | Discover your next getaway" };
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body tabIndex={-1}>
+        {children}
+        <BackToTop />
+      </body>
     </html>
   );
 }

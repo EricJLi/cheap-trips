@@ -1,6 +1,19 @@
 import { createHmac, randomUUID } from "node:crypto";
 import { places, airports, day } from "../../data";
 
+function quote(amount: number, currency: unknown) {
+  return Number.isFinite(amount) &&
+    amount > 0 &&
+    typeof currency === "string" &&
+    /^[A-Z]{3}$/.test(currency)
+    ? { amount, currency }
+    : { amount: null, currency: null };
+}
+function clock(value: string) {
+  return value.match(
+    /^\d{4}-\d{2}-\d{2}[T ]([01]\d:[0-5]\d|2[0-3]:[0-5]\d)/,
+  )?.[1];
+}
 const root = "https://evolvemcp.routestack.ai/mcp/";
 async function post(path: string, data: object, token?: string) {
   const response = await fetch(root + path, {
@@ -112,13 +125,20 @@ export async function POST(req: Request) {
         )
           continue;
         const fare = Number(row.showOurprice ?? row.ourprice);
-        if (typeof legs[0].airline === "string")
-          offers.push(
-            legs[0].airline +
-              (fare > 0 && /^[A-Z]{3}$/.test(f.currency)
-                ? " · " + f.currency + " " + fare.toFixed(2) + " quoted fare"
-                : ""),
+        if (typeof legs[0].airline === "string" && legs[0].airline.trim()) {
+          const inbound = legs.find(
+            (l) =>
+              l.legindicator === 1 &&
+              l.departure === p.code &&
+              l.departureTime?.startsWith(checkOut),
           );
+          offers.push({
+            name: legs[0].airline.trim(),
+            ...quote(fare, f.currency),
+            departure: clock(legs[0].departureTime),
+            returning: clock(inbound.departureTime),
+          });
+        }
       }
       return Response.json({ offers: offers.slice(0, 3) });
     }
@@ -137,7 +157,7 @@ export async function POST(req: Request) {
     if (!city)
       return Response.json({
         offers: [],
-        error: "No matching sandbox location.",
+        error: "No hotel listings for this destination.",
       });
     const rooms = Array.from({ length: Math.ceil(people / 2) }, (_, i) => ({
       adults: Math.min(2, people - i * 2),
@@ -167,20 +187,13 @@ export async function POST(req: Request) {
     for (const hotel of rows) {
       const name = hotel.hotelName ?? hotel.name;
       const rate = Number(hotel.publishedRate);
-      if (typeof name === "string")
-        offers.push(
-          name +
-            (rate > 0 && h.result.currency === "USD"
-              ? " · USD " +
-                rate.toFixed(2) +
-                " published rate (period unconfirmed)"
-              : ""),
-        );
+      if (typeof name === "string" && name.trim())
+        offers.push({ name: name.trim(), ...quote(rate, h.result.currency) });
     }
     return Response.json({ offers: offers.slice(0, 3) });
   } catch {
     return Response.json(
-      { error: "Sandbox unavailable. Try again later." },
+      { error: "Unable to check availability. Try again later." },
       { status: 502 },
     );
   }

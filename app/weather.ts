@@ -12,7 +12,6 @@ export type Forecast = Record<
   Record<string, Conditions & { precipitation: number }>
 >;
 export type Stay = { code: string; start: number; end: number };
-export const archivePeriod = climate.startYear + "–" + climate.endYear;
 export function inRange({ start, end }: Stay, now = Date.now()) {
   const today = Math.floor(now / day) * day;
   // Allow local dates one day either side of UTC. Actual coverage is checked below.

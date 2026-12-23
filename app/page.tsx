@@ -7,8 +7,8 @@ import {
   useExchange,
 } from "./travel-data";
 import { inRange } from "./weather";
-import { Sandbox } from "./sandbox";
-import { Guide, cover } from "./guide";
+import { Availability } from "./availability";
+import { Guide, DestinationPhoto } from "./guide";
 import { experiences } from "./seasons";
 import { useMemo, useState, useEffect, useRef } from "react";
 import dynamic from "next/dynamic";
@@ -60,6 +60,15 @@ const initial = {
   extras: true,
 };
 type Trip = ReturnType<typeof quote>;
+function bannerSeason(departure: string, latitude: number) {
+  if (!departure) return undefined;
+  const month = new Date(departure).getUTCMonth();
+  const quarter = Math.floor(((month + 1) % 12) / 3);
+  return ["winter", "spring", "summer", "autumn"][
+    (quarter + (latitude < 0 ? 2 : 0)) % 4
+  ];
+}
+
 export default function Home() {
   const [q, set] = useState(initial),
     [draft, edit] = useState(initial),
@@ -223,7 +232,7 @@ export default function Home() {
   ] as const;
   return (
     <>
-      <header>
+      <header data-season={bannerSeason(q.from, airport.lat)}>
         <nav>
           <strong>
             <span>
@@ -388,13 +397,9 @@ export default function Home() {
               {trips.slice(0, limit).map((t) => (
                 <article key={t.id}>
                   <button className="card" onClick={() => view(t)}>
-                    <div
-                      className="photo"
-                      style={cover(t)}
-                      data-airport={t.guided ? undefined : t.code}
-                    >
+                    <DestinationPhoto trip={t}>
                       <WeatherBadge trip={t} feed={feed} currency={currency} />
-                    </div>
+                    </DestinationPhoto>
                     <div className="line">
                       <h3>{t.city}</h3>
                       <b>{price(t.total / q.people)}</b>
@@ -439,7 +444,10 @@ export default function Home() {
           <a href="https://www.worldclim.org/data/worldclim21.html">
             WorldClim
           </a>
-          .
+          {" · "}
+          <a href="/photos" target="_blank" rel="noreferrer">
+            Photo credits
+          </a>
         </footer>
       </main>
       <dialog
@@ -457,11 +465,7 @@ export default function Home() {
         </button>
         {panel === "Trip" && trip ? (
           <>
-            <div
-              className="photo"
-              style={cover(trip)}
-              data-airport={trip.guided ? undefined : trip.code}
-            />
+            <DestinationPhoto trip={trip} eager />
             <section>
               <h2>
                 {trip.city}, {trip.country}
@@ -473,7 +477,13 @@ export default function Home() {
               <WeatherPanel trip={trip} feed={feed} currency={currency} />
               <p>{trip.tip}.</p>
               <Guide key={trip.code} trip={trip} />
-              <Sandbox key={key(bookmark(trip))} item={bookmark(trip)} />
+              <Availability
+                currency={currency}
+                fx={fx}
+                destination={trip.code}
+                key={key(bookmark(trip))}
+                item={bookmark(trip)}
+              />
               <h3>Sample costs per person · {currency}</h3>
               {Object.entries({
                 ["Round-trip flights · " + q.code + " – " + trip.code]:

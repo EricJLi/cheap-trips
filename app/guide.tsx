@@ -8,21 +8,6 @@ export function Guide({ trip }: { trip: Visit & { guided: boolean } }) {
         <small>{e.period}</small>
         <b>{e.title}</b>
         <p>{e.body}</p>
-        {e.site && (
-          <small>
-            {e.site[3] ? "About " + e.site[3] : "Under 1"} km from the airport ·{" "}
-            <a
-              href={
-                "https://en.wikivoyage.org/wiki/" +
-                encodeURIComponent(e.site[2].replaceAll(" ", "_"))
-              }
-              target="_blank"
-              rel="noreferrer"
-            >
-              Wikivoyage guide
-            </a>
-          </small>
-        )}
       </div>
     );
   }
@@ -48,22 +33,28 @@ export function Guide({ trip }: { trip: Visit & { guided: boolean } }) {
   );
 }
 
-export function cover(trip: {
-  guided: boolean;
-  id: number;
-  code: string;
-  lat: number;
-  lng: number;
+export function DestinationPhoto({
+  trip,
+  eager = false,
+  children,
+}: {
+  trip: { guided: boolean; id: number; code: string };
+  eager?: boolean;
+  children?: React.ReactNode;
 }) {
-  return trip.guided
-    ? { backgroundImage: "url(/" + trip.id + ".jpg)" }
-    : {
-        backgroundImage: "url(/atlas.svg)",
-        backgroundPosition:
-          50 +
-          ((trip.lng / 360) * 230) / 1.3 +
-          "% " +
-          (50 - ((trip.lat / 180) * 177) / 0.77) +
-          "%",
-      };
+  return (
+    <div className="photo">
+      <img
+        alt=""
+        loading={eager ? "eager" : "lazy"}
+        decoding="async"
+        src={
+          trip.guided
+            ? "/" + trip.id + ".jpg"
+            : "/places/" + trip.code + ".webp"
+        }
+      />
+      {children}
+    </div>
+  );
 }

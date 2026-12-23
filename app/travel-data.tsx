@@ -7,15 +7,12 @@ import {
   fallbackRates as fallback,
   formatTemperature,
 } from "./bookmarks";
-import {
-  type Forecast,
-  type Stay,
-  inRange,
-  outlook,
-  archivePeriod,
-} from "./weather";
+import { type Forecast, type Stay, inRange, outlook } from "./weather";
 
-type Exchange = { date: string; rates: typeof fallback };
+type Exchange = {
+  date: string;
+  rates: typeof fallback & Record<string, number>;
+};
 function useFeed<T>(url: string, enabled = true) {
   const [data, set] = useState<T>();
   const [failed, fail] = useState(false);
@@ -51,7 +48,15 @@ function useFeed<T>(url: string, enabled = true) {
 }
 export function useExchange() {
   const { data, failed } = useFeed<Exchange>("/api/rates");
-  return { rates: data?.rates ?? fallback, asOf: data?.date, failed };
+  // Keep the selector limited to supported display currencies.
+  const sourceRates: Record<string, number> = data?.rates ?? fallback;
+  const { CAD, USD, EUR, GBP } = sourceRates;
+  return {
+    rates: { CAD, USD, EUR, GBP },
+    sourceRates,
+    asOf: data?.date,
+    failed,
+  };
 }
 export function RateInfo({
   fx,
@@ -191,20 +196,11 @@ export function WeatherPanel({
       {w.covered && (
         <DailyForecast trip={trip} feed={feed} currency={currency} />
       )}
-      <p>
-        {w.covered
-          ? "Average highs, lows and sunshine for your dates."
-          : (pending
-              ? "Checking forecast… "
-              : inRange(trip)
-                ? "Full forecast unavailable. "
-                : "") +
-            (regional ? "WorldClim 1970–2000" : archivePeriod) +
-            " monthly averages weighted by your dates."}{" "}
-        {regional
-          ? "Approximate daylight and monthly precipitation near the airport."
-          : "Wet days have at least 1 mm of precipitation."}
-      </p>
+      {!w.covered && inRange(trip) && (
+        <p role="status">
+          {pending ? "Checking forecast…" : "Full forecast unavailable."}
+        </p>
+      )}
     </div>
   );
 }
