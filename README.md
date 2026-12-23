@@ -59,3 +59,13 @@ python3 scripts/listings.py enwikivoyage-latest-pages-articles.xml.bz2 > /tmp/po
 python3 scripts/seasonal-places.py /tmp/points ne_10m_admin_0_countries.geojson
 node scripts/travel-data-test.mjs
 ```
+
+### Describe your trip
+
+Try “Solo for five nights leaving Vancouver in July, no beaches, just hiking, under USD 1k per person”. Review the proposed changes before applying them. Interests replace the current interest selection. Remove exclusions individually or choose All trips. Unspecified dollar amounts use the selected currency. For a group, say “each” or “total” and include the adult count.
+
+The server route `POST /api/interpret` works without credentials. It uses a small nearest-neighbour interest classifier, Chrono for dates and explicit parsing for budgets and airport names. It understands common English requests and can miss unfamiliar wording. Always check the review. No booking or fare service is called.
+
+For more flexible interpretation, configure `GEMINI_API_KEY` only on the server in .env.local or Vercel environment variables and redeploy. Optionally set `GEMINI_MODEL` to a compatible structured-output model (default `gemini-3.1-flash-lite`). With the key enabled, Google receives the submitted description and current date. Check provider data terms and quotas first. Use a free-tier project without billing to avoid charges. The per-instance request throttle is best effort and cannot enforce a global spending cap. Invalid responses and timeouts fall back to local parsing.
+
+Run `node --import tsx scripts/test-intent.mjs` for parsing and mocked provider tests. With the app running locally, use `URL=http://localhost:3000 node scripts/test-intent-ui.mjs` for desktop and mobile checks. Set CHROME if Chromium is installed outside /usr/bin/chromium.

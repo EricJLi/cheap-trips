@@ -1041,3 +1041,77 @@ footer a {
   outline: 3px solid #123d37;
   outline-offset: 2px;
 }
+
+.promptBox,
+.promptBox form {
+  display: block;
+  padding: 0;
+}
+.promptBox {
+  margin: 20px 0;
+  background: #f2f8f6;
+  border: 1px solid #d1e4dd;
+  border-radius: 20px;
+  padding: 18px 20px;
+}
+.promptBox label,
+.promptRow,
+.promptBox ul {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.promptBox label {
+  color: #006854;
+  font-weight: 700;
+  font-size: 17px;
+}
+.promptRow {
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+.promptBox .promptRow input:not([type="checkbox"]) {
+  margin-top: 0;
+  flex: 1 1 300px;
+  min-width: 0;
+  border: 1px solid #bdcfca;
+  padding: 13px 16px;
+  border-radius: 14px;
+}
+.promptBox .primary {
+  padding: 14px 20px;
+  font-size: 15px;
+}
+.promptBox small {
+  color: #506664;
+}
+.promptBox p {
+  color: #873c1d;
+  margin-bottom: 0;
+}
+.promptReview {
+  border-top: 1px solid #d1e4dd;
+  padding-top: 14px;
+  margin-top: 14px;
+}
+.promptBox ul {
+  list-style: none;
+  flex-wrap: wrap;
+  padding: 0;
+}
+.promptBox li {
+  padding: 7px 12px;
+  border-radius: 14px;
+  background: white;
+  color: #006854;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 580px) {
+  .promptBox {
+    padding: 14px;
+  }
+  .promptBox .primary {
+    width: 100%;
+  }
+}
