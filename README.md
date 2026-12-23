@@ -69,3 +69,11 @@ The server route `POST /api/interpret` works without credentials. It uses a smal
 For more flexible interpretation, configure `GEMINI_API_KEY` only on the server in .env.local or Vercel environment variables and redeploy. Optionally set `GEMINI_MODEL` to a compatible structured-output model (default `gemini-3.1-flash-lite`). With the key enabled, Google receives the submitted description and current date. Check provider data terms and quotas first. Use a free-tier project without billing to avoid charges. The per-instance request throttle is best effort and cannot enforce a global spending cap. Invalid responses and timeouts fall back to local parsing.
 
 Run `node --import tsx scripts/test-intent.mjs` for parsing and mocked provider tests. With the app running locally, use `URL=http://localhost:3000 node scripts/test-intent-ui.mjs` for desktop and mobile checks. Set CHROME if Chromium is installed outside /usr/bin/chromium.
+
+### Search and destination guides
+
+The production origin defaults to https://cheap-trips.vercel.app. Set `SITE_URL` to the preferred HTTPS origin and rebuild when moving to a custom domain. The canonical links, social images, structured data, robots.txt and sitemap.xml use this same origin. Submit `/sitemap.xml` in Google Search Console after verifying the production property.
+
+The country directory links to each guide without requiring client-side JavaScript. Featured guides are built ahead of time and others are rendered and cached on demand. Multi-airport cities use one representative airport for climate, activities and sample costs. Estimates use a six-night stay for two adults departing on a Tuesday from Toronto (Vancouver for Toronto). Guide prices are illustrative CAD amounts per person.
+
+Run `URL=http://localhost:3000 node scripts/test-seo.mjs` against a local production build to check the sitemap, links, metadata, climate tables and responsive layouts.
