@@ -8,9 +8,9 @@ import {
 } from "./travel-data";
 import { inRange } from "./weather";
 import { Sandbox } from "./sandbox";
-import { Guide } from "./guide";
+import { Guide, cover } from "./guide";
 import { experiences } from "./seasons";
-import { useState, useEffect, useRef } from "react";
+import { useMemo, useState, useEffect, useRef } from "react";
 import dynamic from "next/dynamic";
 import {
   Heart,
@@ -65,6 +65,9 @@ export default function Home() {
     [draft, edit] = useState(initial),
     [today, date] = useState(""),
     [currency, money] = useState<Currency>("CAD");
+  const sentinel = useRef<HTMLDivElement>(null);
+  const [query, search] = useState("");
+  const [limit, show] = useState(24);
   const [tags, tag] = useState<string[]>([]),
     [saved, save] = useState<Bookmark[]>([]),
     [map, toggle] = useState(false),
@@ -135,31 +138,59 @@ export default function Home() {
       ),
     );
   }
-  const start = Date.parse(q.from),
-    last = Date.parse(q.to) - day * q.nights;
-  const trips: Trip[] = [];
-  if (q.from)
-    for (const p of places) {
-      if (tags.length && !tags.some((x) => p.tags.includes(x))) continue;
-      if (p.code === q.code) continue;
-      let best: Trip | undefined;
-      for (let t = start; t <= last; t += day) {
-        const a = quote(p, airport, t, q.nights, q.people, q.extras, tags);
-        if (a.total / q.people > budgetCAD) continue;
-        if (
-          !best ||
-          (sort === "Lowest price"
-            ? a.total < best.total
-            : a.score > best.score)
-        )
-          best = a;
+  const ranked = useMemo(() => {
+    const start = Date.parse(q.from),
+      last = Date.parse(q.to) - day * q.nights;
+    const trips: Trip[] = [];
+    if (q.from)
+      for (const p of places) {
+        if (tags.length && !tags.some((x) => p.tags.includes(x))) continue;
+        if (p.code === q.code) continue;
+        let best: Trip | undefined;
+        for (let t = start; t <= last; t += day) {
+          const a = quote(p, airport, t, q.nights, q.people, q.extras, tags);
+          if (a.total / q.people > budgetCAD) continue;
+          if (
+            !best ||
+            (sort === "Lowest price"
+              ? a.total < best.total
+              : a.score > best.score)
+          )
+            best = a;
+        }
+        if (best) trips.push(best);
       }
-      if (best) trips.push(best);
-    }
-  trips.sort((a, b) =>
-    sort === "Lowest price" ? a.total - b.total : b.score - a.score,
-  );
-  const feed = useForecast(trips.some((t) => inRange(t)));
+    trips.sort((a, b) =>
+      sort === "Lowest price" ? a.total - b.total : b.score - a.score,
+    );
+    return trips;
+  }, [q, sort, tags, budgetCAD, airport]);
+  const normalize = (s: string) =>
+    s
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase();
+  const needle = normalize(query.trim());
+  const trips = needle
+    ? ranked.filter((t) =>
+        normalize([t.city, t.country, t.code].join(" ")).includes(needle),
+      )
+    : ranked;
+  const feed = useForecast(trips.some((t) => t.guided && inRange(t)));
+  useEffect(() => show(24), [ranked, needle]);
+  useEffect(() => {
+    const node = sentinel.current;
+    if (!node || map || limit >= trips.length) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting)
+          show((count) => Math.min(count + 24, trips.length));
+      },
+      { rootMargin: "500px" },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [limit, map, trips.length]);
   const view = (t: Trip) => {
     select(t);
     launch("Trip");
@@ -174,7 +205,9 @@ export default function Home() {
     [
       CalendarDays,
       "Travel dates",
-      q.from ? short(start) + " – " + short(Date.parse(q.to)) : "Select dates",
+      q.from
+        ? short(Date.parse(q.from)) + " – " + short(Date.parse(q.to))
+        : "Select dates",
     ],
     [
       Users,
@@ -247,6 +280,18 @@ export default function Home() {
         </div>
       </header>
       <main ref={results}>
+        <div className="discovery">
+          <input
+            type="search"
+            aria-label="Search destinations"
+            placeholder="City, country or airport code"
+            value={query}
+            onChange={(e) => {
+              search(e.target.value);
+              show(24);
+            }}
+          />
+        </div>
         <div className="toolbar">
           <div className="chips">
             {["All trips", "Beach", "Nature", "Culture", "Food"].map((x, i) => {
@@ -280,7 +325,7 @@ export default function Home() {
           <div>
             <h2>Trips within budget</h2>
             <p aria-live="polite">
-              {trips.length} destinations · Sample prices in {currency} per{" "}
+              {trips.length} destinations · Sample prices in {currency} per
               person
               <RateInfo currency={currency} fx={fx} />
             </p>
@@ -316,7 +361,11 @@ export default function Home() {
         </div>
         {!trips.length ? (
           <section>
-            <h3>No trips fit this budget.</h3>
+            <h3>
+              {needle
+                ? "No matching airports within budget."
+                : "No trips fit this budget."}
+            </h3>
             <button
               className="primary"
               onClick={() => launch("Plan your trip")}
@@ -328,45 +377,54 @@ export default function Home() {
           <World
             points={trips.map((t) => ({
               ...t,
+              name: t.city + " (" + t.code + ")",
               label: price(t.total / q.people),
               open: () => view(t),
             }))}
           />
         ) : (
-          <div className="grid">
-            {trips.map((t) => (
-              <article key={t.id}>
-                <button className="card" onClick={() => view(t)}>
-                  <div
-                    className="photo"
-                    style={{ backgroundImage: "url(/" + t.id + ".jpg)" }}
+          <>
+            <div className="grid">
+              {trips.slice(0, limit).map((t) => (
+                <article key={t.id}>
+                  <button className="card" onClick={() => view(t)}>
+                    <div
+                      className="photo"
+                      style={cover(t)}
+                      data-airport={t.guided ? undefined : t.code}
+                    >
+                      <WeatherBadge trip={t} feed={feed} currency={currency} />
+                    </div>
+                    <div className="line">
+                      <h3>{t.city}</h3>
+                      <b>{price(t.total / q.people)}</b>
+                    </div>
+                    <div className="line muted">
+                      {t.country} · {short(t.start)} – {short(t.end)}
+                      <span>per person</span>
+                    </div>
+                    <div className="tip">
+                      {experiences(t)[0].title}
+                      <ArrowUpRight size={17} />
+                    </div>
+                  </button>
+                  <button
+                    className="heart"
+                    aria-label={"Save " + t.city}
+                    aria-pressed={isSaved(t)}
+                    onClick={() => heart(t)}
                   >
-                    <WeatherBadge trip={t} feed={feed} currency={currency} />
-                  </div>
-                  <div className="line">
-                    <h3>{t.city}</h3>
-                    <b>{price(t.total / q.people)}</b>
-                  </div>
-                  <div className="line muted">
-                    {t.country} · {short(t.start)} – {short(t.end)}
-                    <span>per person</span>
-                  </div>
-                  <div className="tip">
-                    {experiences(t)[0].title}
-                    <ArrowUpRight size={17} />
-                  </div>
-                </button>
-                <button
-                  className="heart"
-                  aria-label={"Save " + t.city}
-                  aria-pressed={isSaved(t)}
-                  onClick={() => heart(t)}
-                >
-                  <Heart size={19} fill={isSaved(t) ? "#ed624c" : "none"} />
-                </button>
-              </article>
-            ))}
-          </div>
+                    <Heart size={19} fill={isSaved(t) ? "#ed624c" : "none"} />
+                  </button>
+                </article>
+              ))}
+            </div>
+            {trips.length > limit && (
+              <div ref={sentinel} className="nextTrips" role="status">
+                Loading more trips…
+              </div>
+            )}
+          </>
         )}
         <footer>
           Illustrative estimates only ·{" "}
@@ -376,6 +434,10 @@ export default function Home() {
           · Weather from{" "}
           <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">
             Open-Meteo
+          </a>{" "}
+          and{" "}
+          <a href="https://www.worldclim.org/data/worldclim21.html">
+            WorldClim
           </a>
           .
         </footer>
@@ -397,7 +459,8 @@ export default function Home() {
           <>
             <div
               className="photo"
-              style={{ backgroundImage: "url(/" + trip.id + ".jpg)" }}
+              style={cover(trip)}
+              data-airport={trip.guided ? undefined : trip.code}
             />
             <section>
               <h2>

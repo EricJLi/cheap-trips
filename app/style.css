@@ -825,3 +825,65 @@ footer a {
     font-size: 11px;
   }
 }
+.discovery {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.discovery {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  margin: 20px 0;
+}
+.discovery input {
+  width: min(100%, 340px);
+  padding: 12px 16px;
+  border-radius: 24px;
+  border: 1px solid #bdcfca;
+}
+.grid .line h3 {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.grid .line {
+  gap: 8px;
+}
+.grid .line b,
+.grid .muted span {
+  flex-shrink: 0;
+}
+.nextTrips {
+  text-align: center;
+  padding: 24px;
+  color: #526b66;
+}
+.photo[data-airport] {
+  background-repeat: repeat-x;
+  background-size: 230% 177%;
+  background-color: #bcdedd;
+  overflow: hidden;
+}
+.photo[data-airport]::after {
+  content: attr(data-airport);
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: white;
+  background: #123d37;
+  border-radius: 24px;
+  padding: 7px 14px;
+  letter-spacing: 2px;
+  font-weight: bold;
+  box-shadow: 0 2px 8px #123d3744;
+}
+.photo[data-airport] span {
+  z-index: 1;
+}
+.airportList button {
+  display: block;
+  text-align: left;
+  padding: 9px 0;
+  border-bottom: 1px solid #dbe6e2;
+  width: 100%;
+}

@@ -1,3 +1,4 @@
+import { localMonth } from "./local-seasons";
 import climate from "./climate.json";
 import { day } from "./data";
 export type Conditions = {
@@ -21,15 +22,28 @@ export function inRange({ start, end }: Stay, now = Date.now()) {
 }
 export function outlook({ code, start, end }: Stay, forecast: Forecast) {
   const months: Conditions[] = climate.cities[code];
+  const local: ReturnType<typeof localMonth>[] = [];
   const predictions: Conditions[] = [],
     seasonal: Conditions[] = [];
   for (let t = start; t <= end; t += day) {
     const date = new Date(t);
     const predicted = forecast[code]?.[date.toISOString().slice(0, 10)];
     if (predicted) predictions.push(predicted);
-    seasonal.push(months[date.getUTCMonth()]);
+    if (!months) local.push(localMonth(code, date.getUTCMonth()));
+    else seasonal.push(months[date.getUTCMonth()]);
   }
-  const covered = predictions.length === seasonal.length;
+  const covered = predictions.length === seasonal.length + local.length;
+  if (!covered && local.length) {
+    const average = (key: "high" | "low" | "light" | "rain") =>
+      local.reduce((sum, row) => sum + row[key], 0) / local.length;
+    return {
+      covered: false,
+      high: Math.round(average("high")),
+      low: Math.round(average("low")),
+      light: +average("light").toFixed(1),
+      rain: Math.round(average("rain")),
+    };
+  }
   const rows = covered ? predictions : seasonal;
   function mean(key: keyof Conditions) {
     return rows.reduce((sum, row) => sum + row[key], 0) / rows.length;

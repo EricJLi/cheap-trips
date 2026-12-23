@@ -1,3 +1,5 @@
+import sites from "./seasonal-places.json";
+import { features, localGuides } from "./local-seasons";
 // Local travel windows in calendar order starting in December.
 // The first sentence doubles as a short card heading.
 export const windows = ["Dec–Feb", "Mar–May", "Jun–Aug", "Sep–Nov"];
@@ -190,13 +192,16 @@ function season(time: number) {
 export function experiences(trip: Visit) {
   const first = season(trip.start),
     last = season(trip.end);
-  return guides[trip.code]
+  return (guides[trip.code] ?? localGuides(trip.code))
     .map((text, index) => {
-      const split = text.indexOf(". ");
+      const delimiter = guides[trip.code] ? ". " : "\n";
+      const split = text.indexOf(delimiter);
+      const site = features[trip.code] ? null : sites[trip.code]?.[index];
       return {
         period: windows[index],
         title: text.slice(0, split),
-        body: text.slice(split + 2),
+        body: text.slice(split + delimiter.length),
+        site,
         active: index === first || index === last,
         index,
       };

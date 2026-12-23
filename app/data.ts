@@ -1,3 +1,4 @@
+import catalog from "./catalog.json" with { type: "json" };
 // Photo, city, country, airport, coordinates, nightly room and daily spend in CAD,
 // Highlight month, seasonal highlight, year-round tip, interests
 type Row = [
@@ -436,6 +437,33 @@ const rows: Row[] = [
     "Beach Nature Food",
   ],
 ];
+const regions = new Intl.DisplayNames(["en"], { type: "region" });
+// Illustrative CAD allowances per room/night and per traveller/day.
+for (const [code, fields] of Object.entries(catalog)) {
+  const [city, region, lat, lng] = fields as [string, string, number, number];
+  const [room, daily] = "US CA AU NZ CH GB NO DK IS IE SG NL FI SE"
+    .split(" ")
+    .includes(region)
+    ? [185, 85]
+    : "IN VN ID TH PH LK EG NP MA PK BD KH LA".split(" ").includes(region)
+      ? [65, 35]
+      : [120, 60];
+  // Base-36 airport IDs stay stable when the source file is reordered.
+  rows.push([
+    parseInt(code, 36),
+    city,
+    regions.of(region) || region,
+    code,
+    lat,
+    lng,
+    room,
+    daily,
+    0,
+    "",
+    "Check transport between the airport and town before booking",
+    "",
+  ]);
+}
 export const places = rows.map(
   ([
     id,
@@ -451,6 +479,7 @@ export const places = rows.map(
     tip,
     tags,
   ]) => ({
+    guided: peak !== 0,
     id,
     city,
     country,
@@ -476,24 +505,6 @@ export const airports = [
         >
       )[p.code] || p.city,
   })),
-  ...[
-    "YVR Vancouver 49 -123",
-    "YUL Montréal 45 -74",
-    "YYC Calgary 51 -114",
-    "YOW Ottawa 45 -76",
-    "BOS Boston 42 -71",
-    "LAX Los_Angeles 34 -118",
-    "ORD Chicago 42 -88",
-    "SEA Seattle 47 -122",
-    "ATL Atlanta 34 -84",
-    "DFW Dallas 33 -97",
-    "LIS Lisbon 39 -9",
-    "SIN Singapore 1 104",
-    "BER Berlin 52 13",
-  ].map((x) => {
-    const [code, name, a, b] = x.split(" ");
-    return { code, city: name.replace("_", " "), lat: +a, lng: +b };
-  }),
 ];
 export const day = 86400000;
 export function quote(

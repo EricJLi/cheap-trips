@@ -88,6 +88,7 @@ type WeatherProps = {
 };
 export function WeatherBadge({ trip, feed, currency }: WeatherProps) {
   const w = outlook(trip, feed.data ?? {});
+  if (!w) return null;
   return (
     <span
       title={w.covered ? "Forecast average high" : "Historical average high"}
@@ -142,8 +143,19 @@ function DailyForecast({ trip, feed, currency }: WeatherProps) {
     </details>
   );
 }
-export function WeatherPanel({ trip, feed, currency }: WeatherProps) {
+export function WeatherPanel({
+  trip,
+  feed: batch,
+  currency,
+}: WeatherProps & { trip: Stay & { guided: boolean } }) {
+  const local = useFeed<Forecast>(
+    "/api/weather?code=" + trip.code,
+    !trip.guided && inRange(trip),
+  );
+  const feed = trip.guided ? batch : local;
   const w = outlook(trip, feed.data ?? {});
+  if (!w) return null;
+  const regional = w.light !== undefined;
   const pending = inRange(trip) && !feed.failed && !feed.data;
   return (
     <div className="weatherPanel">
@@ -161,14 +173,19 @@ export function WeatherPanel({ trip, feed, currency }: WeatherProps) {
         </div>
         <div>
           <Sun size={18} />
-          <b>{w.sun} h</b>Sun per day
+          <b>{regional ? w.light : w.sun} h</b>
+          {regional ? "Daylight" : "Sun per day"}
         </div>
         <div>
           <CloudRain size={18} />
           <b>
-            {w.wet} of {w.days}
+            {regional
+              ? currency === "USD"
+                ? (w.rain / 25.4).toFixed(1) + " in"
+                : w.rain + " mm"
+              : w.wet + " of " + w.days}
           </b>
-          Wet days
+          {regional ? "Precip. / month" : "Wet days"}
         </div>
       </div>
       {w.covered && (
@@ -182,9 +199,11 @@ export function WeatherPanel({ trip, feed, currency }: WeatherProps) {
               : inRange(trip)
                 ? "Full forecast unavailable. "
                 : "") +
-            archivePeriod +
+            (regional ? "WorldClim 1970–2000" : archivePeriod) +
             " monthly averages weighted by your dates."}{" "}
-        Wet days have at least 1 mm of precipitation.
+        {regional
+          ? "Approximate daylight and monthly precipitation near the airport."
+          : "Wet days have at least 1 mm of precipitation."}
       </p>
     </div>
   );
