@@ -59,3 +59,7 @@ python3 scripts/listings.py enwikivoyage-latest-pages-articles.xml.bz2 > /tmp/po
 python3 scripts/seasonal-places.py /tmp/points ne_10m_admin_0_countries.geojson
 node scripts/travel-data-test.mjs
 ```
+
+## Natural-language trip filters
+
+The Describe your trip feature proposes existing filters for explicit user review and never supplies fare or hotel prices. It uses the browser's on-device Prompt API when a compatible English-language model is already available (supported desktop Chrome devices), or built-in text matching on other browsers. It does not download a model automatically or call a paid AI service. If the model is unavailable, times out or produces invalid output, normal text matching remains available. Budget currency and per-person versus total scope must be explicit; dates must fit the existing 90-day search window. Live fares remain disabled. Run `node scripts/trip-description-test.mjs` for fixture-based parsing and fallback checks.

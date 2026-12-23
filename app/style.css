@@ -1041,3 +1041,77 @@ footer a {
   outline: 3px solid #123d37;
   outline-offset: 2px;
 }
+
+.describe-trip {
+  margin: 20px 0;
+  padding: 20px;
+  border: 1px solid #bdcfca;
+  border-radius: 20px;
+  background: #f7fbfa;
+}
+.describe-trip h2 {
+  font-size: 20px;
+  margin: 0 0 6px;
+}
+.describe-trip p {
+  margin: 0 0 12px;
+  color: #526b66;
+}
+.describe-trip form {
+  display: flex;
+  gap: 10px;
+  align-items: stretch;
+  margin: 0;
+}
+.describe-trip input {
+  min-width: 0;
+  flex: 1;
+  padding: 12px 14px;
+  border: 1px solid #bdcfca;
+  border-radius: 12px;
+  background: white;
+}
+.describe-trip .primary {
+  flex-shrink: 0;
+  padding: 12px 18px;
+}
+.trip-proposal {
+  margin-top: 16px;
+  border-top: 1px solid #d3e3de;
+  padding-top: 12px;
+}
+.trip-proposal small {
+  color: #526b66;
+}
+.trip-proposal h3 {
+  margin: 10px 0;
+}
+.trip-proposal dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px;
+  margin: 12px 0;
+}
+.trip-proposal dt {
+  font-size: 12px;
+  color: #526b66;
+}
+.trip-proposal dd {
+  margin: 3px 0 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.trip-proposal ul {
+  padding-left: 20px;
+}
+.trip-proposal li {
+  margin: 6px 0;
+}
+@media (max-width: 620px) {
+  .describe-trip form {
+    flex-direction: column;
+  }
+  .describe-trip .primary {
+    width: 100%;
+  }
+}

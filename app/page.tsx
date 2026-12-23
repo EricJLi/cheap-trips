@@ -33,6 +33,7 @@ import {
   ChevronDown,
 } from "lucide-react";
 import { airports, places, quote, day } from "./data";
+import { describeTrip, type TripProposal } from "./trip-description";
 const World = dynamic(() => import("./map"), { ssr: false });
 import {
   type Currency,
@@ -76,6 +77,35 @@ export default function Home() {
     [currency, money] = useState<Currency>("CAD");
   const sentinel = useRef<HTMLDivElement>(null);
   const [query, search] = useState("");
+  const [description, setDescription] = useState("");
+  const [proposal, setProposal] = useState<TripProposal>();
+  const [interpreting, setInterpreting] = useState(false);
+  async function interpretDescription() {
+    if (!description.trim() || interpreting || !today) return;
+    setInterpreting(true);
+    setProposal(undefined);
+    try {
+      const model = (
+        globalThis as typeof globalThis & {
+          LanguageModel?: Parameters<typeof describeTrip>[4];
+        }
+      ).LanguageModel;
+      setProposal(
+        await describeTrip(description.trim(), q, airports, today, model),
+      );
+    } finally {
+      setInterpreting(false);
+    }
+  }
+  function applyDescription() {
+    if (!proposal || proposal.issues.length) return;
+    set(proposal.filters);
+    if (proposal.interests !== null) tag(proposal.interests);
+    search("");
+    show(24);
+    setProposal(undefined);
+    scroll();
+  }
   const [limit, show] = useState(24);
   const [tags, tag] = useState<string[]>([]),
     [saved, save] = useState<Bookmark[]>([]),
@@ -289,6 +319,109 @@ export default function Home() {
         </div>
       </header>
       <main ref={results}>
+        <section className="describe-trip" aria-labelledby="describe-heading">
+          <h2 id="describe-heading">Describe your trip</h2>
+          <p>
+            Turn your travel ideas into search filters. Prices remain estimates.
+          </p>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              void interpretDescription();
+            }}
+          >
+            <input
+              aria-label="Describe your trip"
+              placeholder="7 days from Toronto under $900 CAD per person"
+              value={description}
+              maxLength={500}
+              disabled={interpreting}
+              onChange={(e) => {
+                setDescription(e.target.value);
+                setProposal(undefined);
+              }}
+            />
+            <button
+              className="primary"
+              disabled={interpreting || !description.trim() || !today}
+            >
+              {interpreting ? "Interpreting…" : "Review filters"}
+            </button>
+          </form>
+          {proposal && (
+            <div className="trip-proposal" aria-live="polite">
+              <small>{proposal.source} · No fare lookup or paid AI calls</small>
+              {proposal.issues.length ? (
+                <>
+                  <h3>Clarify your trip</h3>
+                  <ul>
+                    {proposal.issues.map((issue) => (
+                      <li key={issue}>{issue}</li>
+                    ))}
+                  </ul>
+                  <p>Update your description or use the manual filters.</p>
+                  <button
+                    type="button"
+                    onClick={() => launch("Plan your trip")}
+                  >
+                    Open manual filters
+                  </button>
+                </>
+              ) : (
+                <>
+                  <h3>Review your filters</h3>
+                  <dl>
+                    <div>
+                      <dt>Flying from</dt>
+                      <dd>
+                        {
+                          airports.find((a) => a.code === proposal.filters.code)
+                            ?.city
+                        }{" "}
+                        ({proposal.filters.code})
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>Dates</dt>
+                      <dd>
+                        {proposal.filters.from} to {proposal.filters.to}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>Duration / travellers</dt>
+                      <dd>
+                        {proposal.filters.nights} nights ·{" "}
+                        {proposal.filters.people} adult(s)
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>Budget per person</dt>
+                      <dd>
+                        {proposal.filters.budgetCurrency}{" "}
+                        {proposal.filters.budget.toLocaleString("en-CA", {
+                          maximumFractionDigits: 2,
+                        })}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>Interests</dt>
+                      <dd>
+                        {(proposal.interests ?? tags).join(", ") || "All trips"}
+                      </dd>
+                    </div>
+                  </dl>
+                  <button
+                    className="primary"
+                    type="button"
+                    onClick={applyDescription}
+                  >
+                    Apply filters
+                  </button>
+                </>
+              )}
+            </div>
+          )}
+        </section>
         <div className="discovery">
           <input
             type="search"
