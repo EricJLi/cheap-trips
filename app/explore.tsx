@@ -9,7 +9,7 @@ import {
 } from "./travel-data";
 import { inRange } from "./weather";
 import { Availability } from "./availability";
-import { Guide, DestinationPhoto } from "./guide";
+import { Guide, DestinationPhoto, DestinationLink } from "./guide";
 import { experiences } from "./seasons";
 import { useMemo, useState, useEffect, useRef } from "react";
 import dynamic from "next/dynamic";
@@ -535,6 +535,7 @@ export default function Home() {
                 {short(trip.start)} – {short(trip.end)} · {q.nights} nights ·{" "}
                 {q.people} travelling
               </p>
+              <DestinationLink code={trip.code} />
               <WeatherPanel trip={trip} feed={feed} currency={currency} />
               <p>{trip.tip}.</p>
               <Guide key={trip.code} trip={trip} />

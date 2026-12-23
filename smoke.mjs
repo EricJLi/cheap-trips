@@ -30,6 +30,7 @@ try {
     const count = await cards.count();
     await cards.first().click();
     await page.locator(".weatherMetrics").getByText(/°F/).waitFor();
+    await checkGuide(page);
     await page.getByText("Explore other seasons").click();
     assert.equal(await page.locator(".season:visible").count(), 4);
     await page.keyboard.press("Escape");
@@ -72,6 +73,7 @@ try {
     await cards.first().click();
     await page.locator(".weatherMetrics").getByText(/°F/).waitFor();
     await page.getByText("Estimated total").waitFor();
+    await checkGuide(page);
     await page.getByText("Explore other seasons").click();
     assert.equal(await page.locator(".season:visible").count(), 4);
     assert.equal(await page.locator(".observations .line").count(), 2);
@@ -109,4 +111,18 @@ try {
   }
 } finally {
   await browser.close();
+}
+
+async function checkGuide(page) {
+  const dialog = page.locator("dialog[open]");
+  const city = (await dialog.locator("h2").innerText()).split(",")[0];
+  const link = dialog.getByRole("link", { name: /View destination guide/ });
+  const [guide] = await Promise.all([page.waitForEvent("popup"), link.click()]);
+  try {
+    await guide.waitForURL("**/destinations/*");
+    assert.ok((await guide.locator("h1").innerText()).includes(city));
+  } finally {
+    await guide.close();
+  }
+  assert.ok(await dialog.isVisible());
 }

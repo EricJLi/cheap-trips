@@ -1,5 +1,21 @@
+import { ArrowUpRight } from "lucide-react";
 import { guidePath, photo } from "./destinations/catalog";
 import { experiences, type Visit } from "./seasons";
+
+export function DestinationLink({ code }: { code: string }) {
+  return (
+    <a
+      className="guideLink"
+      href={guidePath(code)}
+      target="_blank"
+      rel="noopener"
+      aria-label="View destination guide (opens in a new tab)"
+    >
+      View destination guide <ArrowUpRight size={17} aria-hidden="true" />
+    </a>
+  );
+}
+
 export function Guide({ trip }: { trip: Visit & { guided: boolean } }) {
   const entries = experiences(trip);
   if (!entries.length) return null;
@@ -22,9 +38,6 @@ export function Guide({ trip }: { trip: Visit & { guided: boolean } }) {
         </p>
       )}
       {entries.filter((e) => e.active).map(render)}
-      <a className="guideLink" href={guidePath(trip.code)}>
-        View monthly weather and trip costs →
-      </a>
       <details>
         <summary>Explore other seasons</summary>
         {entries.filter((e) => !e.active).map(render)}
