@@ -923,3 +923,25 @@ footer a {
   border-bottom: 1px solid #dbe6e2;
   width: 100%;
 }
+
+.backToTop {
+  position: fixed;
+  z-index: 5;
+  right: max(clamp(16px, 2vw, 32px), env(safe-area-inset-right));
+  bottom: calc(20px + env(safe-area-inset-bottom));
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  color: white;
+  background: #007965;
+  border: 2px solid white;
+  box-shadow: 0 4px 16px #08282d40;
+}
+.backToTop:hover {
+  background: #005c4d;
+  opacity: 1;
+}
+.backToTop:focus-visible {
+  outline: 3px solid #123d37;
+  outline-offset: 2px;
+}

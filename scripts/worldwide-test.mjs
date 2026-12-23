@@ -14,11 +14,21 @@ try {
     await page.goto(process.env.URL || "http://localhost:3000");
     await page.locator(".card").first().waitFor();
     assert.equal(await page.getByText("Worldwide", { exact: true }).count(), 0);
+    const back = page.getByRole("button", { name: "Back to top" });
+    assert.equal(await back.count(), 0);
     const rows = page.locator(".card");
     await rows.first().waitFor();
     assert.equal(await rows.count(), 24);
     await page.locator(".nextTrips").scrollIntoViewIfNeeded();
     await rows.nth(47).waitFor();
+    assert.equal(await rows.count(), 48);
+    await back.waitFor();
+    const box = await back.boundingBox();
+    assert(box && box.x > width - 100 && box.y > 800);
+    if (width === 390) await page.emulateMedia({ reducedMotion: "reduce" });
+    await back.click();
+    await page.waitForFunction(() => window.scrollY === 0);
+    await back.waitFor({ state: "hidden" });
     assert.equal(await rows.count(), 48);
     assert(
       await page.evaluate(
