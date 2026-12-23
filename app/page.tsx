@@ -60,6 +60,15 @@ const initial = {
   extras: true,
 };
 type Trip = ReturnType<typeof quote>;
+function bannerSeason(departure: string, latitude: number) {
+  if (!departure) return undefined;
+  const month = new Date(departure).getUTCMonth();
+  const quarter = Math.floor(((month + 1) % 12) / 3);
+  return ["winter", "spring", "summer", "autumn"][
+    (quarter + (latitude < 0 ? 2 : 0)) % 4
+  ];
+}
+
 export default function Home() {
   const [q, set] = useState(initial),
     [draft, edit] = useState(initial),
@@ -223,7 +232,7 @@ export default function Home() {
   ] as const;
   return (
     <>
-      <header>
+      <header data-season={bannerSeason(q.from, airport.lat)}>
         <nav>
           <strong>
             <span>

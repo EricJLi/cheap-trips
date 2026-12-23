@@ -54,11 +54,27 @@ svg {
 }
 header {
   background:
-    linear-gradient(#06202e66, #06272c55 70%, #031a2444),
-    url(/hero.jpg) center 54% / cover;
+    linear-gradient(#06192391, #06192380 65%, #041e2926),
+    var(--landscape, none) var(--focus, center) center / cover #183934;
   color: white;
   height: 385px;
   position: relative;
+}
+header[data-season="winter"] {
+  --landscape: url(/banners/winter.webp);
+  --focus: 79%;
+}
+header[data-season="spring"] {
+  --landscape: url(/banners/spring.webp);
+  --focus: 17%;
+}
+header[data-season="summer"] {
+  --landscape: url(/banners/summer.webp);
+  --focus: 73%;
+}
+header[data-season="autumn"] {
+  --landscape: url(/banners/autumn.webp);
+  --focus: 71%;
 }
 nav,
 main,

@@ -31,3 +31,5 @@ Destination illustrations from [Unsplash](https://unsplash.com/license). Some ar
 - 42.jpg https://images.unsplash.com/photo-1513415277900-a62401e19be4
 - 43.jpg https://images.unsplash.com/photo-1548013146-72479768bada
 - 45.jpg https://images.unsplash.com/photo-1531366936337-7c912a4589a7
+
+The four seasonal panoramas in `public/banners/` were generated for Cheap Trips. These are illustrative landscapes.
