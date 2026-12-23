@@ -215,6 +215,7 @@ h2 {
   font-size: 36px;
 }
 .heading p,
+.travel p,
 .muted,
 footer,
 section p {
@@ -456,7 +457,7 @@ section p {
   .bar button:not(.primary) {
     font-size: 12px;
   }
-  .hero h1 {
+  h1 {
     font-size: 39px;
   }
   form,
@@ -1120,8 +1121,11 @@ footer a {
   text-underline-offset: 4px;
 }
 .guideLink {
-  display: block;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  justify-self: start;
   color: #006854;
-  margin: 16px 0;
+  text-underline-offset: 3px;
   font-weight: 600;
 }

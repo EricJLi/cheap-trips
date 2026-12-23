@@ -7,7 +7,7 @@ import {
 } from "../travel-data";
 import { inRange } from "../weather";
 import { Availability } from "../availability";
-import { Guide, DestinationPhoto } from "../guide";
+import { Guide, DestinationPhoto, DestinationLink } from "../guide";
 import { useEffect, useState, useRef } from "react";
 import { ArrowLeft, Heart, PlaneTakeoff, X, Search } from "lucide-react";
 import {
@@ -343,6 +343,7 @@ export default function Saved() {
               {date(detail.trip.start)} – {date(detail.trip.end)} ·{" "}
               {detail.item.people} travelling
             </p>
+            <DestinationLink code={detail.trip.code} />
             <div className="historyPanel">
               <div className="line">
                 <h3>Price history</h3>
