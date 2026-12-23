@@ -8,21 +8,6 @@ export function Guide({ trip }: { trip: Visit & { guided: boolean } }) {
         <small>{e.period}</small>
         <b>{e.title}</b>
         <p>{e.body}</p>
-        {e.site && (
-          <small>
-            {e.site[3] ? "About " + e.site[3] : "Under 1"} km from the airport ·{" "}
-            <a
-              href={
-                "https://en.wikivoyage.org/wiki/" +
-                encodeURIComponent(e.site[2].replaceAll(" ", "_"))
-              }
-              target="_blank"
-              rel="noreferrer"
-            >
-              Wikivoyage guide
-            </a>
-          </small>
-        )}
       </div>
     );
   }
