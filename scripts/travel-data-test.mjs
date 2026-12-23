@@ -2,6 +2,15 @@ import assert from "node:assert/strict";
 import { chromium } from "playwright-core";
 import climate from "../app/climate.json" with { type: "json" };
 import { places } from "../app/data.ts";
+import { localGuides, localMonth } from "../app/local-seasons.ts";
+for (const place of places.filter((p) => !p.guided)) {
+  const guides = localGuides(place.code);
+  assert.equal(new Set(guides).size, 4);
+  for (let m = 0; m < 12; m++) {
+    const { high, low, rain, light } = localMonth(place.code, m);
+    assert(high >= low && rain >= 0 && light >= 0 && light <= 24, place.code);
+  }
+}
 const url = process.env.URL || "http://localhost:3000";
 const day = 86400000;
 const iso = (n) => new Date(Date.now() + n * day).toISOString().slice(0, 10);

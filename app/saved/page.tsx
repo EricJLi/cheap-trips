@@ -64,7 +64,9 @@ export default function Saved() {
   const { rates } = fx;
   const rate = rates[currency];
   const detail = selected ? row(selected, rate) : undefined;
-  const feed = useForecast(!!detail && inRange(detail.trip));
+  const feed = useForecast(
+    !!detail && detail.trip.guided && inRange(detail.trip),
+  );
 
   const format = new Intl.NumberFormat("en-US", {
     style: "currency",
@@ -312,6 +314,10 @@ export default function Saved() {
           visit this page. Weather from{" "}
           <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">
             Open-Meteo
+          </a>{" "}
+          and{" "}
+          <a href="https://www.worldclim.org/data/worldclim21.html">
+            WorldClim
           </a>
           .
         </footer>

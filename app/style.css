@@ -180,7 +180,6 @@ main {
   padding-top: 82px;
   scroll-margin-top: 52px;
 }
-.discovery button,
 .toolbar button,
 .outline {
   border-radius: 100px;
@@ -826,8 +825,7 @@ footer a {
     font-size: 11px;
   }
 }
-.discovery,
-.routeRow {
+.discovery {
   display: flex;
   align-items: center;
   gap: 16px;
@@ -843,70 +841,44 @@ footer a {
   border-radius: 24px;
   border: 1px solid #bdcfca;
 }
-.catalogNote,
-.routeRow small {
-  color: #526b66;
-  font-weight: 400;
-  line-height: 1.5;
-}
-.routes article {
-  border-bottom: 1px solid #dae6e2;
-}
-.routeRow {
-  padding: 18px 58px 18px 0;
-}
-.routeRow strong {
-  padding: 10px;
-  border-radius: 10px;
-  background: #edf6f3;
-  color: #006c59;
-}
-.routeRow div:first-of-type {
-  flex: 1;
+.grid .line h3 {
   overflow-wrap: anywhere;
+  min-width: 0;
 }
-.routeRow div:last-child {
-  text-align: right;
-  white-space: nowrap;
-  color: #006c59;
+.grid .line {
+  gap: 8px;
 }
-.routeRow small {
-  display: block;
+.grid .line b,
+.grid .muted span {
+  flex-shrink: 0;
 }
-.routes .heart {
-  top: 50%;
-  transform: translateY(-50%);
-  right: 0;
+.nextTrips {
+  text-align: center;
+  padding: 24px;
+  color: #526b66;
 }
-.more {
-  margin: 24px auto;
+.photo[data-airport] {
+  background-repeat: repeat-x;
+  background-size: 230% 177%;
+  background-color: #bcdedd;
+  overflow: hidden;
 }
 .photo[data-airport]::after {
   content: attr(data-airport);
-  display: grid;
-  place-items: center;
   position: absolute;
-  inset: 0;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
   color: white;
-  font-size: 48px;
-  letter-spacing: 6px;
+  background: #123d37;
+  border-radius: 24px;
+  padding: 7px 14px;
+  letter-spacing: 2px;
   font-weight: bold;
+  box-shadow: 0 2px 8px #123d3744;
 }
-@media (max-width: 540px) {
-  .routeRow {
-    gap: 8px;
-    padding-right: 42px;
-  }
-  .routeRow h3 {
-    font-size: 16px;
-  }
-  .routeRow strong {
-    font-size: 12px;
-    padding: 6px;
-  }
-  .routeRow small {
-    font-size: 12px;
-  }
+.photo[data-airport] span {
+  z-index: 1;
 }
 .airportList button {
   display: block;

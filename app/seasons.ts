@@ -1,3 +1,4 @@
+import { localGuides } from "./local-seasons";
 // Local travel windows in calendar order starting in December.
 // The first sentence doubles as a short card heading.
 export const windows = ["Dec–Feb", "Mar–May", "Jun–Aug", "Sep–Nov"];
@@ -190,7 +191,7 @@ function season(time: number) {
 export function experiences(trip: Visit) {
   const first = season(trip.start),
     last = season(trip.end);
-  return (guides[trip.code] ?? [])
+  return (guides[trip.code] ?? localGuides(trip.code))
     .map((text, index) => {
       const split = text.indexOf(". ");
       return {

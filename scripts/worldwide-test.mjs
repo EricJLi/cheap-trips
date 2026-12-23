@@ -13,11 +13,12 @@ try {
     });
     await page.goto(process.env.URL || "http://localhost:3000");
     await page.locator(".card").first().waitFor();
-    await page.getByText("Worldwide", { exact: true }).click();
-    const rows = page.locator(".routeRow");
+    assert.equal(await page.getByText("Worldwide", { exact: true }).count(), 0);
+    const rows = page.locator(".card");
     await rows.first().waitFor();
     assert.equal(await rows.count(), 24);
-    await page.locator(".more").click();
+    await page.locator(".nextTrips").scrollIntoViewIfNeeded();
+    await rows.nth(47).waitFor();
     assert.equal(await rows.count(), 48);
     assert(
       await page.evaluate(
@@ -29,11 +30,13 @@ try {
     await page.locator(".airportList button").first().waitFor();
     await page.locator(".outline").click();
     await page.getByLabel("Search destinations").fill("Lisbon");
-    await rows.filter({ hasText: "LIS" }).first().click();
+    await rows.filter({ hasText: "Lisbon" }).first().click();
     await page
       .locator("dialog")
-      .getByText(/Weather and seasonal guides/)
+      .getByText(/WorldClim 1970/)
       .waitFor();
+    await page.getByText("Explore other seasons").click();
+    assert.equal(await page.locator(".season:visible").count(), 4);
     await page.keyboard.press("Escape");
     await page.locator(".heart").first().click();
     await page.getByText("Saved Trips", { exact: true }).click();
@@ -44,6 +47,8 @@ try {
       .or(page.locator("dialog h2").filter({ hasText: "Lisbon" }))
       .first()
       .waitFor();
+    await page.locator(".weatherMetrics").waitFor();
+    await page.locator(".season").first().waitFor();
     console.log(width, "worldwide passed");
   }
 } finally {

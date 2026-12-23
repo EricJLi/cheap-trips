@@ -1,16 +1,22 @@
+import catalog from "../../catalog.json";
 import locations from "../../locations.json";
 import type { Forecast } from "../../weather";
-const cities = Object.entries(locations);
-const params = new URLSearchParams({
-  latitude: cities.map(([, pair]) => pair[0]).join(","),
-  longitude: cities.map(([, pair]) => pair[1]).join(","),
-  daily:
-    "temperature_2m_max,temperature_2m_min,precipitation_sum,sunshine_duration",
-  timezone: "auto",
-  forecast_days: "16",
-});
-// One shared request for the entire catalogue. Never send a traveller's dates or origin.
-export async function GET() {
+// Cache a shared batch for the original cards and one forecast per additional airport on demand.
+export async function GET(request: Request) {
+  const code = new URL(request.url).searchParams.get("code");
+  if (code && !Object.hasOwn(catalog, code))
+    return Response.json({ error: "Unknown airport" }, { status: 400 });
+  const cities: [string, number[]][] = code
+    ? [[code, catalog[code].slice(2)]]
+    : Object.entries(locations);
+  const params = new URLSearchParams({
+    latitude: cities.map(([, pair]) => pair[0]).join(","),
+    longitude: cities.map(([, pair]) => pair[1]).join(","),
+    daily:
+      "temperature_2m_max,temperature_2m_min,precipitation_sum,sunshine_duration",
+    timezone: "auto",
+    forecast_days: "16",
+  });
   try {
     const res = await fetch(
       "https://api.open-meteo.com/v1/forecast?" + params,
@@ -20,7 +26,8 @@ export async function GET() {
       },
     );
     if (!res.ok) throw Error();
-    const data = await res.json();
+    const result = await res.json();
+    const data = Array.isArray(result) ? result : [result];
     if (!Array.isArray(data) || data.length !== cities.length) throw Error();
     const forecast: Forecast = {};
     cities.forEach(([code, [lat, lng]], idx) => {
