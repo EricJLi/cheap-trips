@@ -7,7 +7,7 @@ import {
   useExchange,
 } from "./travel-data";
 import { inRange } from "./weather";
-import { Sandbox } from "./sandbox";
+import { Availability } from "./availability";
 import { Guide, DestinationPhoto } from "./guide";
 import { experiences } from "./seasons";
 import { useMemo, useState, useEffect, useRef } from "react";
@@ -477,7 +477,11 @@ export default function Home() {
               <WeatherPanel trip={trip} feed={feed} currency={currency} />
               <p>{trip.tip}.</p>
               <Guide key={trip.code} trip={trip} />
-              <Sandbox key={key(bookmark(trip))} item={bookmark(trip)} />
+              <Availability
+                destination={trip.code}
+                key={key(bookmark(trip))}
+                item={bookmark(trip)}
+              />
               <h3>Sample costs per person · {currency}</h3>
               {Object.entries({
                 ["Round-trip flights · " + q.code + " – " + trip.code]:

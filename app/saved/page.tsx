@@ -6,7 +6,7 @@ import {
   useExchange,
 } from "../travel-data";
 import { inRange } from "../weather";
-import { Sandbox } from "../sandbox";
+import { Availability } from "../availability";
 import { Guide, DestinationPhoto } from "../guide";
 import { useEffect, useState, useRef } from "react";
 import { ArrowLeft, Heart, PlaneTakeoff, X, Search } from "lucide-react";
@@ -375,7 +375,11 @@ export default function Saved() {
                 </p>
               )}
             </div>
-            <Sandbox key={key(detail.item)} item={detail.item} />
+            <Availability
+              destination={detail.trip.code}
+              key={key(detail.item)}
+              item={detail.item}
+            />
             <h3>Sample costs per person · {currency}</h3>
             {Object.entries({
               "Round-trip flights": detail.trip.flight,
