@@ -5,7 +5,21 @@ import { places } from "../app/data.ts";
 import { localGuides, localMonth } from "../app/local-seasons.ts";
 for (const place of places.filter((p) => !p.guided)) {
   const guides = localGuides(place.code);
-  assert.equal(new Set(guides).size, 4);
+  const parts = guides.map((entry) => entry.split("\n"));
+  assert(
+    parts.every(([title, body]) => title && body),
+    place.code,
+  );
+  assert.equal(
+    new Set(parts.map(([title]) => title.toLowerCase())).size,
+    4,
+    place.code,
+  );
+  assert.equal(
+    new Set(parts.map(([, body]) => body.split(". ")[0])).size,
+    4,
+    place.code,
+  );
   for (let m = 0; m < 12; m++) {
     const { high, low, rain, light } = localMonth(place.code, m);
     assert(high >= low && rain >= 0 && light >= 0 && light <= 24, place.code);

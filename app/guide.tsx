@@ -8,6 +8,21 @@ export function Guide({ trip }: { trip: Visit & { guided: boolean } }) {
         <small>{e.period}</small>
         <b>{e.title}</b>
         <p>{e.body}</p>
+        {e.site && (
+          <small>
+            {e.site[3] ? "About " + e.site[3] : "Under 1"} km from the airport ·{" "}
+            <a
+              href={
+                "https://en.wikivoyage.org/wiki/" +
+                encodeURIComponent(e.site[2].replaceAll(" ", "_"))
+              }
+              target="_blank"
+              rel="noreferrer"
+            >
+              Wikivoyage guide
+            </a>
+          </small>
+        )}
       </div>
     );
   }
@@ -16,8 +31,8 @@ export function Guide({ trip }: { trip: Visit & { guided: boolean } }) {
       <h3>Seasonal experiences</h3>
       {!trip.guided && (
         <p>
-          Activity ideas based on local climate and daylight. Check local
-          availability.
+          Seasonal suggestions based on local guides and climate. Check access
+          and opening hours.
         </p>
       )}
       {entries.filter((e) => e.active).map(render)}

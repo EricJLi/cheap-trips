@@ -45,3 +45,17 @@ The [RouteStack API specification](https://mcp.routestack.ai/openapi.yaml) gives
 
 
 The 1,117 additional airports use [WorldClim 2.1](https://www.worldclim.org/data/worldclim21.html) 1970–2000 monthly temperature highs, lows and precipitation (Fick and Hijmans, 2017, doi:10.1002/joc.5086). Run `python3 scripts/normals.py tmax.zip tmin.zip prec.zip` with the respective 10 arc-minute archives, Pillow, SciPy and NumPy. Values are rounded from the nearest valid land cell. The app weights monthly normals by trip dates. Daylight is a mid-month solar approximation. Review data licensing before commercial use. Regenerate card maps with `python3 scripts/atlas.py`.
+
+## Seasonal suggestions
+
+The original 30 guides remain in `app/seasons.ts`. The added airports use four seasonal windows, with southern hemisphere timing reversed for temperate climates. Six destinations have individually written guides in `app/local-seasons.ts`. Elsewhere the app pairs nearby sights with activity prompts and weather guidance. Where coverage is sparse it uses climate-based ideas. Names, operating status, category assignments and accessibility need local confirmation. Distances are approximate straight lines from the airport.
+
+Place names and coordinates come from [English Wikivoyage contributors](https://en.wikivoyage.org/wiki/Wikivoyage:Database_dump) (December 2026 snapshot, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)). Each selected listing links to its source article. The filtered and categorized listing data in `app/seasonal-places.json` is shared under that same license. Country boundaries use public-domain Natural Earth data.
+
+To refresh, download [pages-articles](https://dumps.wikimedia.org/enwikivoyage/latest/enwikivoyage-latest-pages-articles.xml.bz2) and [Natural Earth admin 0 countries](https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_admin_0_countries.geojson). With SciPy and Shapely 2 installed, run the following from the repository root.
+
+```sh
+python3 scripts/listings.py enwikivoyage-latest-pages-articles.xml.bz2 > /tmp/points
+python3 scripts/seasonal-places.py /tmp/points ne_10m_admin_0_countries.geojson
+node scripts/travel-data-test.mjs
+```
