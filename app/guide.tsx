@@ -1,3 +1,4 @@
+import { guidePath, photo } from "./destinations/catalog";
 import { experiences, type Visit } from "./seasons";
 export function Guide({ trip }: { trip: Visit & { guided: boolean } }) {
   const entries = experiences(trip);
@@ -21,6 +22,9 @@ export function Guide({ trip }: { trip: Visit & { guided: boolean } }) {
         </p>
       )}
       {entries.filter((e) => e.active).map(render)}
+      <a className="guideLink" href={guidePath(trip.code)}>
+        View monthly weather and trip costs →
+      </a>
       <details>
         <summary>Explore other seasons</summary>
         {entries.filter((e) => !e.active).map(render)}
@@ -48,11 +52,7 @@ export function DestinationPhoto({
         alt=""
         loading={eager ? "eager" : "lazy"}
         decoding="async"
-        src={
-          trip.guided
-            ? "/" + trip.id + ".jpg"
-            : "/places/" + trip.code + ".webp"
-        }
+        src={photo(trip)}
       />
       {children}
     </div>

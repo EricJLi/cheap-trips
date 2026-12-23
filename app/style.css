@@ -1115,3 +1115,13 @@ footer a {
     width: 100%;
   }
 }
+.hero a {
+  color: inherit;
+  text-underline-offset: 4px;
+}
+.guideLink {
+  display: block;
+  color: #006854;
+  margin: 16px 0;
+  font-weight: 600;
+}
