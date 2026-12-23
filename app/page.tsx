@@ -1,4 +1,5 @@
 "use client";
+import TripPrompt from "./trip-prompt";
 import {
   WeatherBadge,
   WeatherPanel,
@@ -75,6 +76,7 @@ export default function Home() {
     [today, date] = useState(""),
     [currency, money] = useState<Currency>("CAD");
   const sentinel = useRef<HTMLDivElement>(null);
+  const [excluded, exclude] = useState<string[]>([]);
   const [query, search] = useState("");
   const [limit, show] = useState(24);
   const [tags, tag] = useState<string[]>([]),
@@ -153,6 +155,7 @@ export default function Home() {
     const trips: Trip[] = [];
     if (q.from)
       for (const p of places) {
+        if (excluded.some((t) => p.tags.includes(t))) continue;
         if (tags.length && !tags.some((x) => p.tags.includes(x))) continue;
         if (p.code === q.code) continue;
         let best: Trip | undefined;
@@ -173,7 +176,7 @@ export default function Home() {
       sort === "Lowest price" ? a.total - b.total : b.score - a.score,
     );
     return trips;
-  }, [q, sort, tags, budgetCAD, airport]);
+  }, [q, sort, tags, budgetCAD, airport, excluded]);
   const normalize = (s: string) =>
     s
       .normalize("NFD")
@@ -289,7 +292,37 @@ export default function Home() {
         </div>
       </header>
       <main ref={results}>
+        <TripPrompt
+          key={[q.from, q.to, q.nights, currency].join("/")}
+          today={today}
+          nights={q.nights}
+          windowDays={(Date.parse(q.to) - Date.parse(q.from)) / day}
+          currency={currency}
+          apply={({ patch, include, exclude: omit, destination }) => {
+            set({
+              ...q,
+              ...patch,
+              budgetCurrency:
+                (patch.budgetCurrency as Currency) ?? q.budgetCurrency,
+            });
+            if (include.length || omit.length) {
+              tag(include);
+              exclude(omit);
+            }
+            if (destination) search(destination);
+            show(24);
+          }}
+        />
         <div className="discovery">
+          {excluded.map((t) => (
+            <button
+              key={t}
+              className="outline"
+              onClick={() => exclude(excluded.filter((x) => x !== t))}
+            >
+              Exclude {t} ×
+            </button>
+          ))}
           <input
             type="search"
             aria-label="Search destinations"
@@ -308,16 +341,19 @@ export default function Home() {
               return (
                 <button
                   key={x}
-                  aria-pressed={i ? tags.includes(x) : !tags.length}
-                  onClick={() =>
+                  aria-pressed={
+                    i ? tags.includes(x) : !tags.length && !excluded.length
+                  }
+                  onClick={() => {
+                    exclude(i ? excluded.filter((t) => t !== x) : []);
                     tag(
                       !i
                         ? []
                         : tags.includes(x)
                           ? tags.filter((y) => y !== x)
                           : [...tags, x],
-                    )
-                  }
+                    );
+                  }}
                 >
                   <Icon size={17} />
                   {x}

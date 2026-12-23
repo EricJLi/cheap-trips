@@ -96,7 +96,7 @@ try {
     assert.equal(await sort.count(), 0);
     await page.locator(".outline").click();
     assert.equal(await sort.inputValue(), "Lowest price");
-    await page.getByText("Filters").click();
+    await page.getByRole("button", { name: "Filters", exact: true }).click();
     assert.equal(await page.getByText("Whole group").count(), 0);
     assert.match(await cards.first().innerText(), /per person/);
     assert.equal(await page.locator("input[type=range]").count(), 0);
