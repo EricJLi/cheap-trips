@@ -19,6 +19,7 @@
   text-decoration: underline;
 }
 .travel strong {
+  font-weight: 700;
   gap: 9px;
 }
 .travel footer {
@@ -26,16 +27,13 @@
   padding: 24px 0 55px;
 }
 .travel h2 {
-  font-size: clamp(26px, 3vw, 38px);
   margin-top: 42px;
 }
 .travel h3 {
   margin-top: 14px;
 }
 .travel p {
-  color: #48625f;
-  font-size: 17px;
-  line-height: 1.65;
+  line-height: 1.55;
   margin: 12px 0;
 }
 .travel small {
@@ -71,7 +69,6 @@
 }
 .guideHero b {
   color: white;
-  letter-spacing: 1px;
 }
 .guideHero h1 {
   margin-top: 8px;
@@ -170,8 +167,5 @@
   .travel td {
     font-size: 13px;
     padding: 9px 3px;
-  }
-  .travel nav {
-    font-size: 14px;
   }
 }

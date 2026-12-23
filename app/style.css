@@ -215,6 +215,7 @@ h2 {
   font-size: 36px;
 }
 .heading p,
+.travel p,
 .muted,
 footer,
 section p {
@@ -456,7 +457,7 @@ section p {
   .bar button:not(.primary) {
     font-size: 12px;
   }
-  .hero h1 {
+  h1 {
     font-size: 39px;
   }
   form,
