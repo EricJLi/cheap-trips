@@ -21,5 +21,6 @@ Open [localhost:3000](http://localhost:3000). To test a production build, run `n
 
 ## Documentation
 
+- [Project guide](AGENTS.md) links to the architecture, design system, decisions and roadmap.
 - [Technical notes](docs/technical-notes.md) cover pricing, data sources, licensing, tests and optional Gemini and RouteStack integrations.
 - [Photo credits](PHOTOS.md)
